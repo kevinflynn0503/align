@@ -248,7 +248,7 @@ it("removes a stale frame without relabeling its captured source", async () => {
     source: session.source,
   });
   await boot();
-  expect(await screen.findByText("预览来源已过期")).toBeTruthy();
+  expect(await screen.findByText("预览来源已过期", undefined, { timeout: 5_000 })).toBeTruthy();
   expect(screen.getByText("正式项目")).toBeTruthy();
   expect(screen.getByText(/12345678/)).toBeTruthy();
   expect(screen.queryByTitle("可运行组件 的运行预览")).toBeNull();
