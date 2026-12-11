@@ -36,7 +36,7 @@ jobs:
           node-version: 24.18.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @align/contracts build && pnpm --filter @align/mock build
+      - run: pnpm --filter "./apps/site^..." build
       - run: pnpm --filter ./apps/site build
         env:
           SITE_BASE: /align/
