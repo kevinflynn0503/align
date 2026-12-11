@@ -86,6 +86,8 @@ const en = {
 };
 
 export default defineConfig({
+  // GitHub Pages serves the docs under /<repo>/docs/; DOCS_BASE says so at build time.
+  base: process.env.DOCS_BASE ?? "/",
   title: "Align",
   cleanUrls: true,
   lastUpdated: false,

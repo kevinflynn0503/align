@@ -10,6 +10,7 @@ on:
       - "packages/ui/**"
       - "packages/mock/**"
       - "packages/contracts/**"
+      - "apps/docs/**"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +46,11 @@ jobs:
       - run: pnpm --filter ./apps/site build
         env:
           SITE_BASE: /align/
+      # the docs live under the site, where its 文档 link (./docs/) points
+      - run: pnpm --filter ./apps/docs build
+        env:
+          DOCS_BASE: /align/docs/
+      - run: cp -R apps/docs/.vitepress/dist apps/site/dist/docs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/site/dist
