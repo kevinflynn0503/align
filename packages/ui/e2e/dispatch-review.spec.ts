@@ -9,8 +9,9 @@ test("派发：streams in the drawer, the agent's question is answered, then the
 }) => {
   await openSeeded(page);
 
-  await sidebar(page).getByRole("button", { name: "新任务" }).click();
-  const dialog = page.getByRole("dialog");
+  await sidebar(page).getByRole("button", { name: "新建", exact: true }).click();
+  await page.getByRole("menuitem", { name: "新建任务" }).click();
+  const dialog = page.getByRole("dialog", { name: "新任务" });
   await expect(dialog).toBeVisible(visible);
   await dialog.getByRole("textbox", { name: "名称", exact: true }).fill(TITLE);
   await dialog.getByRole("combobox", { name: "上级", exact: true }).click();
@@ -26,14 +27,14 @@ test("派发：streams in the drawer, the agent's question is answered, then the
   await detail.getByRole("button", { name: /派给/ }).click();
   const panel = drawer(page, "运行详情");
 
-  await expect(panel.getByText(`开始处理「${TITLE}」`)).toBeVisible(visible);
+  await expect(panel.getByText(`开始处理「${TITLE}」`).first()).toBeVisible(visible);
   await expect(panel.getByRole("button", { name: "用内存配置" })).toBeVisible(visible);
   await panel.getByRole("button", { name: "用内存配置" }).click();
-  await expect(panel.getByText("你的回答：用内存配置")).toBeVisible(visible);
+  await expect(panel.getByText("你的回答：用内存配置").first()).toBeVisible(visible);
 
   await panel.getByRole("button", { name: /^改动 \d+$/ }).click();
   await expect(panel.getByRole("button", { name: /合并/ })).toBeVisible(visible);
   await panel.getByRole("button", { name: /合并/ }).click();
-  await expect(page.getByText("已合并")).toBeVisible(visible);
+  // no success toast: the result shows in place
   await expect(panel.getByText("这次改动已经处理过了。")).toBeVisible(visible);
 });

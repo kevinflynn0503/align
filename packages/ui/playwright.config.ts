@@ -17,7 +17,15 @@ export default defineConfig({
     trace: "on-first-retry",
     viewport: { width: 1440, height: 900 },
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
+      },
+    },
+  ],
   webServer: {
     command: "pnpm dev",
     url: "http://127.0.0.1:5180",

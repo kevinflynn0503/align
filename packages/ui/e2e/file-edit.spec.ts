@@ -1,14 +1,35 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { openSeeded, sidebar, visible } from "./helpers.js";
 
-test("笔记：writes markdown where it is read and keeps it across tabs", async ({ page }) => {
+const NOTE = "登录备忘";
+const OTHER = "验证码备忘";
+
+type TestHost = import("@align/contracts").Host;
+
+/** The stored markdown of a note, read straight from the Host. */
+const stored = (page: Page, title: string) =>
+  page.evaluate(async (title) => {
+    const host = (window as unknown as { host: TestHost }).host;
+    const root = (await host.project())!.repoRoot;
+    const note = (await host.listProjectNotes!(root)).find((item) => item.title === title)!;
+    return host.readProjectContent!(note.path, root);
+  }, title);
+
+async function openNote(page: Page, title: string) {
+  const list = page.getByRole("navigation", { name: "笔记列表", exact: true });
+  await list.getByRole("button", { name: new RegExp(`^${title} \\d`) }).click();
+  const doc = page.getByRole("textbox", { name: "笔记正文", exact: true });
+  await expect(doc.getByRole("heading", { name: title, exact: true })).toBeVisible(visible);
+  return doc;
+}
+
+test("笔记：writes markdown where it is read and keeps it across notes", async ({ page }) => {
   await openSeeded(page);
 
-  await sidebar(page).getByRole("button", { name: "登录与账户 · 备忘", exact: true }).click();
-  const doc = page.getByRole("textbox", { name: "笔记正文", exact: true });
-  await expect(doc).toBeVisible(visible);
-  await expect(doc).toContainText("备忘");
+  await sidebar(page).getByRole("button", { name: "笔记", exact: true }).click();
+  const doc = await openNote(page, NOTE);
+  await expect(doc).toContainText("限流用 Redis");
   // one surface: there is no preview/edit switch left to choose from
   await expect(page.getByText("仅预览")).toHaveCount(0);
 
@@ -16,14 +37,7 @@ test("笔记：writes markdown where it is read and keeps it across tabs", async
   await doc.click();
   await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
   await page.keyboard.type("登录失败超过 5 次锁定 10 分钟。");
-  await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const host = (window as unknown as { host: import("@align/contracts").Host }).host;
-        return host.readFile(".work/notes/auth.md");
-      }),
-    )
-    .toContain("登录失败超过 5 次锁定 10 分钟。");
+  await expect.poll(() => stored(page, NOTE)).toContain("登录失败超过 5 次锁定 10 分钟。");
   await expect(page.getByRole("button", { name: "保存" })).toHaveCount(0);
 
   // the slash menu is how a block is chosen
@@ -32,13 +46,10 @@ test("笔记：writes markdown where it is read and keeps it across tabs", async
   await expect(page.getByText("任务列表")).toBeVisible(visible);
   await page.keyboard.press("Escape");
 
-  // the file keeps what was written when the reader comes back to it
-  await sidebar(page).getByRole("button", { name: "登录与账户 · 决策", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: /auth\.md/ })).toBeVisible(visible);
-  await sidebar(page).getByRole("button", { name: "登录与账户 · 备忘", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "笔记正文", exact: true })).toContainText(
-    "登录失败超过 5 次锁定 10 分钟。",
-  );
+  // the note keeps what was written when the reader comes back to it
+  await openNote(page, OTHER);
+  const back = await openNote(page, NOTE);
+  await expect(back).toContainText("登录失败超过 5 次锁定 10 分钟。");
 });
 
 test("文档：clicking and selecting preserve the reading position", async ({ page }) => {
@@ -49,10 +60,20 @@ test("文档：clicking and selecting preserve the reading position", async ({ p
       `## 段落 ${index + 1}\n\n第 ${index + 1} 段内容用于点击拖选，请保留当前阅读位置。\n`,
   ).join("\n");
   await page.evaluate(async (text) => {
-    const host = (window as unknown as { host: import("@align/contracts").Host }).host;
-    await host.writeFile(".work/notes/auth.md", text);
+    const host = (window as unknown as { host: TestHost }).host;
+    const root = (await host.project())!.repoRoot;
+    const note = (await host.listProjectNotes!(root)).find((item) => item.title === "登录备忘")!;
+    await host.writeProjectContent!(
+      note.path,
+      text,
+      root,
+      await host.readProjectContent!(note.path, root),
+    );
   }, text);
-  await sidebar(page).getByRole("button", { name: "登录与账户 · 备忘", exact: true }).click();
+  await sidebar(page).getByRole("button", { name: "笔记", exact: true }).click();
+  const list = page.getByRole("navigation", { name: "笔记列表", exact: true });
+  await list.getByRole("button", { name: new RegExp(`^${OTHER} \\d`) }).click();
+  await list.getByRole("button", { name: /^段落 1 \d/ }).click();
   const doc = page.getByRole("textbox", { name: "笔记正文", exact: true });
   await expect(doc).toBeVisible(visible);
   const anchor = doc.getByRole("heading", { name: "段落 50", exact: true });
@@ -69,12 +90,5 @@ test("文档：clicking and selecting preserve the reading position", async ({ p
   await expect(anchor).toBeInViewport();
   await paragraph.click();
   await expect(anchor).toBeInViewport();
-  await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const host = (window as unknown as { host: import("@align/contracts").Host }).host;
-        return host.readFile(".work/notes/auth.md");
-      }),
-    )
-    .toBe(text);
+  await expect.poll(() => stored(page, "段落 1")).toBe(text);
 });
