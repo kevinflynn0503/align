@@ -66,6 +66,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # the dev server resolves the workspace packages through their built output
+      - run: |
+          pnpm --filter @align/contracts build
+          pnpm --filter @align/plugin-kernel build
+          pnpm --filter @align/mock build
       - run: pnpm e2e
 
       - uses: actions/upload-artifact@v4

@@ -30,7 +30,8 @@ export function channelOutline(
 ): readonly ProjectChannel[] {
   const children = new Map<string, string[]>();
   for (const area of areas)
-    if (area.parentId) children.set(area.parentId, [...(children.get(area.parentId) ?? []), area.id]);
+    if (area.parentId)
+      children.set(area.parentId, [...(children.get(area.parentId) ?? []), area.id]);
   return topChannels(areas, types).map((channel) => {
     const under = new Set<string>();
     const stack = [channel.id];

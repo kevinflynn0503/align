@@ -15,7 +15,13 @@ export default defineConfig({
   main: {
     plugins: [
       externalizeDepsPlugin({
-        exclude: ["@align/real-host", "@align/contracts", "@align/cli", "commander", "electron-updater"],
+        exclude: [
+          "@align/real-host",
+          "@align/contracts",
+          "@align/cli",
+          "commander",
+          "electron-updater",
+        ],
       }),
     ],
     build: {

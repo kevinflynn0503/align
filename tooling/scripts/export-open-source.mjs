@@ -33,6 +33,14 @@ for (const file of files) {
 const git = (...args) => execFileSync("git", args, { cwd: target, stdio: "inherit" });
 git("init", "-q", "-b", "main");
 git("add", "-A");
-git("-c", "user.name=Align Contributors", "-c", "user.email=align@users.noreply.github.com",
-  "commit", "-q", "-m", "Align: initial open-source release");
+git(
+  "-c",
+  "user.name=Align Contributors",
+  "-c",
+  "user.email=align@users.noreply.github.com",
+  "commit",
+  "-q",
+  "-m",
+  "Align: initial open-source release",
+);
 console.log(`${files.length} files exported to ${target}`);

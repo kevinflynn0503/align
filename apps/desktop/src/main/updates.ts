@@ -66,8 +66,7 @@ export function setupUpdates(): void {
     publish({ kind: "downloading", version: info.version, percent: 0 }),
   );
   autoUpdater.on("download-progress", (progress) => {
-    if (state.kind === "downloading")
-      publish({ ...state, percent: Math.round(progress.percent) });
+    if (state.kind === "downloading") publish({ ...state, percent: Math.round(progress.percent) });
   });
   autoUpdater.on("update-downloaded", (info) =>
     publish({ kind: "ready", version: info.version, notes: notesText(info.releaseNotes) }),

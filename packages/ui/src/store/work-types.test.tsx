@@ -180,7 +180,7 @@ describe("a canceled node reads the same in every screen", () => {
     canceledFixture();
     const user = userEvent.setup();
     const aside = within(await screen.findByRole("complementary", { name: "项目导航" }));
-    await user.click(await aside.findByRole("button", { name: "Align", exact: true }));
+    await user.click(await aside.findByRole("button", { name: /^Align$/ }));
     expect(await within(screen.getByRole("main")).findByText("已完成 1 / 2")).toBeTruthy();
   });
 

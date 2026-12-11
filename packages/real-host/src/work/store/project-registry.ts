@@ -93,7 +93,12 @@ export async function readRecents(stateDir: string): Promise<RecentProject[]> {
     .filter((e) => e.listed)
     .sort((a, b) => b.lastOpenedAt.localeCompare(a.lastOpenedAt))
     .slice(0, MAX_RECENTS)
-    .map(({ repoRoot, name, lastOpenedAt, addedAt }) => ({ repoRoot, name, lastOpenedAt, addedAt }));
+    .map(({ repoRoot, name, lastOpenedAt, addedAt }) => ({
+      repoRoot,
+      name,
+      lastOpenedAt,
+      addedAt,
+    }));
 }
 
 /** Every root this Host has ever bound, listed or forgotten; never truncated. */

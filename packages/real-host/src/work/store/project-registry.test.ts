@@ -41,7 +41,14 @@ it("folds recent.json into the registry once and removes obsolete leftovers", as
   const a = repo("a");
   writeFileSync(
     join(stateDir, "recent.json"),
-    JSON.stringify([{ repoRoot: a, name: "A", lastOpenedAt: "2026-01-01T00:00:00.000Z", addedAt: "2026-01-01T00:00:00.000Z" }]),
+    JSON.stringify([
+      {
+        repoRoot: a,
+        name: "A",
+        lastOpenedAt: "2026-01-01T00:00:00.000Z",
+        addedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ]),
   );
   mkdirSync(join(stateDir, "multica-workspaces"));
   for (const entry of STATE_ENTRIES.filter((e) => !e.includes(".") && e !== "layout")) {
@@ -51,7 +58,12 @@ it("folds recent.json into the registry once and removes obsolete leftovers", as
   await migrateStateLayout(stateDir);
 
   expect(await readRecents(stateDir)).toEqual([
-    { repoRoot: a, name: "A", lastOpenedAt: "2026-01-01T00:00:00.000Z", addedAt: "2026-01-01T00:00:00.000Z" },
+    {
+      repoRoot: a,
+      name: "A",
+      lastOpenedAt: "2026-01-01T00:00:00.000Z",
+      addedAt: "2026-01-01T00:00:00.000Z",
+    },
   ]);
   expect(existsSync(join(stateDir, "recent.json"))).toBe(false);
   expect(existsSync(join(stateDir, "multica-workspaces"))).toBe(false);

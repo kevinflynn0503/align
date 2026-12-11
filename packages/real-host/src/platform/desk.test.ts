@@ -22,7 +22,14 @@ it("talks to the front desk from a window that has a project open", async () => 
   const desk = (await host.frontDeskConversation())!;
   expect(desk.agent.name).toBe("Desk");
   const opened = await host.saveConversation(
-    { id: "desk-chat", title: "Desk", draft: "", agentId: desk.agent.id, workId: null, sources: [] },
+    {
+      id: "desk-chat",
+      title: "Desk",
+      draft: "",
+      agentId: desk.agent.id,
+      workId: null,
+      sources: [],
+    },
     null,
     desk.root,
   );

@@ -55,7 +55,10 @@ export function useAppUpdate() {
     const bridge = desktopBridge();
     if (!bridge?.updateState) return;
     let live = true;
-    void bridge.updateState().then((next) => live && setInfo(next));
+    void (async () => {
+      const next = await bridge.updateState!();
+      if (live) setInfo(next);
+    })();
     const off = bridge.onUpdate?.((state) =>
       setInfo((current) => current && { ...current, state }),
     );
@@ -71,7 +74,10 @@ export function useAppUpdate() {
         check: () => void bridge.checkForUpdate?.(),
         install: () => void bridge.installUpdate?.(),
         setAuto: (on: boolean) =>
-          void bridge.setAutoUpdate?.(on).then((auto) => setInfo((c) => c && { ...c, auto })),
+          void (async () => {
+            const auto = await bridge.setAutoUpdate?.(on);
+            if (auto !== undefined) setInfo((c) => c && { ...c, auto });
+          })(),
       }
     : null;
 }

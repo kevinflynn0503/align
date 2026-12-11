@@ -1,48 +1,71 @@
+<div align="center">
+
+<img src="apps/site/public/brand/align-mark.png" width="96" alt="Align" />
+
 # Align
 
-一款本地桌面工作台，让你已经在用的 AI 编程 CLI（Claude Code、Codex、OpenCode、Cursor
-等）在同一个项目里同时工作。
+**把你已经在用的 AI 编程 Agent 放进同一个工作台。**<br/>
+Claude Code、Codex、OpenCode、Cursor 等，在同一个项目里并行工作，用一棵工作树组织起来。
 
-[English](README.md) · [官网](https://align-site.pages.dev/?lang=zh) ·
-[文档](https://align-site.pages.dev/docs/) · [下载](https://align-site.pages.dev)
+[![Release](https://img.shields.io/github/v/release/kevinflynn0503/align?include_prereleases&label=release)](https://github.com/kevinflynn0503/align/releases)
+[![CI](https://github.com/kevinflynn0503/align/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinflynn0503/align/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20Multica-blue)](#许可)
+![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)
 
-- 不需要账号，也没有云服务。Align 在你的电脑上运行，调用你已经安装并登录的 CLI。
-- 工作按树组织：项目、频道、工作项和子任务，每一项都有优先级、状态和负责的 Agent。
-- 每个任务在独立的 Git worktree 里执行，结果以候选提交返回，由你评审后合并。
-- 项目定义、工作项和笔记以纯文本保存在仓库的 `.work/` 目录；运行日志和应用状态保存在仓库外的
-  `~/.align/`。
+[**下载 macOS 版**](https://github.com/kevinflynn0503/align/releases/latest/download/Align-mac-arm64.dmg) ·
+[官网](https://kevinflynn0503.github.io/align/) ·
+[文档](apps/docs) ·
+[English](README.md)
 
-> **状态：早期预览（v0.1）。** 目前只在 Apple Silicon 的 macOS 上测试过。Windows 安装包由 CI
-> 构建，尚未经过测试。
+<img src="docs/images/project-zh-light.png" alt="Align 项目总览" width="100%" />
+
+</div>
+
+## 为什么用 Align
+
+你手里已经有很强的编程 Agent，缺的是一个地方，让几个 Agent 在同一个真实项目里一起干活而不乱：谁在做什么、什么在等你、改了什么。
+
+- **本地、属于你**：不用注册，没有云端。Align 驱动你自己安装并登录好的 CLI。
+- **一棵树，而不是一串聊天记录**：项目拆成频道和任务，每个任务有负责人、状态和验收标准，以普通文件存在仓库里（`.work/`）。
+- **并行、隔离**：每个任务在自己的 Git 工作树里运行，结果是一个待审查的候选提交。
+- **分层的 Agent**：前台看得到你所有的项目；每个项目一个总负责、每个频道一个负责人、每个任务一个执行者，各自记得该记的对话。
+
+## 功能
+
+<table>
+<tr>
+<td width="50%"><b>频道与工作树</b><br/>长期的职责范围，各有自己的任务、文档和负责人。<br/><br/><img src="docs/images/channel-zh-light.png" alt="频道工作树" /></td>
+<td width="50%"><b>和总负责对话</b><br/>说一个目标，总负责提出频道和任务，你确认后它来派发。<br/><br/><img src="docs/images/lead-zh-light.png" alt="总负责对话" /></td>
+</tr>
+<tr>
+<td width="50%"><b>你的 Agent 小队</b><br/>每个 Agent 是一个 CLI 加模型、技能和权限，谁在跑、谁在等一目了然。<br/><br/><img src="docs/images/agents-zh-light.png" alt="小队" /></td>
+<td width="50%"><b>先审查，再合入</b><br/>运行结束是独立分支上的候选提交，跑完检查，你看过改动再合并。<br/><br/><img src="docs/images/project-zh-light.png" alt="审查" /></td>
+</tr>
+</table>
 
 ## 安装
 
-从 [Releases](https://align-site.pages.dev) 下载最新的 `.dmg`（macOS）或 `.exe`（Windows）。
+1. 下载 **[Align macOS 版（Apple 芯片）](https://github.com/kevinflynn0503/align/releases/latest/download/Align-mac-arm64.dmg)**，拖进「应用程序」。
+2. 安装并登录至少一个 Agent CLI，例如 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 或 [Codex](https://github.com/openai/codex)。
+3. 打开 Align，选好前台 Agent，打开一个仓库。
 
-安装包没有经过公证。第一次在 macOS 上打开时，右键点击 `Align.app`，选择「打开」。
+Align 会自动更新：新版本在后台下载，下次重启时生效（**设置 → 关于与更新**）。
 
-还需要至少安装并登录一款支持的 CLI，例如 `claude` 或 `codex`。只浏览和编辑工作树时不需要。
+> **状态：早期预览。** 目前只支持 Apple 芯片的 macOS。
 
-## 支持的 CLI
+## 支持的 Agent CLI
 
-所有 CLI 都经由 Align 的 Agent 运行时（`align-runtime`，由 Align 的 Host 启动并提供服务）运行：
-Claude Code、Codex、DeepSeek Harness、Kiro、Antigravity、OpenCode、Cursor、GitHub Copilot、Kimi、
-Hermes Agent 和 Pi。消息里附带的图片和文件会交给 Agent，Agent 交回的文件会出现在对话里。
+Claude Code · Codex · OpenCode · Cursor · GitHub Copilot · Kimi · Kiro · Antigravity · Hermes Agent · Pi · DeepSeek Harness
 
-Align 不会写入你的全局 CLI 配置（`~/.claude`、`~/.codex`、`~/.config/opencode`）。技能、MCP
-服务和指令通过每次运行的独立目录、命令参数和环境变量注入。
+Align 从不改动你的全局 CLI 配置（`~/.claude`、`~/.codex` 等）；技能、MCP 和指令只在每次运行时注入。
 
-## 一个任务怎么执行
+## 一个任务怎么跑
 
-1. 你把目标告诉总负责 Agent。
-2. 总负责提出拆分方案，每个工作项带验收条件。你接受后写入 `.work/`。
-3. 派发后的工作项并行执行，每项在独立 worktree（分支 `agent/<task>`）中运行，并挂载内置角色技能
-   和 `align` MCP 服务。
-4. Agent 的提问和权限请求集中出现在一个收件箱里。
-5. 运行结束后，Align 生成候选提交、同步目标分支并运行项目检查。你查看 diff，合并或打回。
-
-当前限制：拆分方案只能接受或忽略，不能直接编辑；合并始终需要人确认；路径认领只提示重叠，不会阻止；
-跨模型审查需要手动派发。
+1. 你把目标告诉项目总负责。
+2. 它提出频道和任务（带验收标准），你确认后写入 `.work/`。
+3. 任务并行运行，各自在独立的工作树里，带上 Align 的技能和 MCP 工具。
+4. Agent 的提问和权限请求集中到一个收件箱。
+5. 运行结束得到候选提交，自动跑检查，你审查后合并或退回。
 
 ## 从源码构建
 

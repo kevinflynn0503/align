@@ -17,7 +17,10 @@ describe("shell PATH for an app opened from Finder", () => {
 
   it("finds directories a login shell adds that launchd's PATH lacks", async () => {
     if (process.platform === "win32") return;
-    const env = await shellPathEnvironment({ ...process.env, PATH: "/usr/bin:/bin:/usr/sbin:/sbin" });
+    const env = await shellPathEnvironment({
+      ...process.env,
+      PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
+    });
     expect(env.PATH?.split(":")).toEqual(expect.arrayContaining(["/usr/bin", "/bin"]));
   });
 });

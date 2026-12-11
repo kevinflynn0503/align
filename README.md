@@ -1,57 +1,90 @@
+<div align="center">
+
+<img src="apps/site/public/brand/align-mark.png" width="96" alt="Align" />
+
 # Align
 
-A local desktop workbench for running the AI coding CLIs you already use — Claude Code, Codex,
-OpenCode, Cursor and others — on one project at the same time.
+**One workbench for the AI coding agents you already use.**<br/>
+Claude Code, Codex, OpenCode, Cursor and more — on one project, side by side, organised as a tree.
 
-[简体中文](README.zh-CN.md) · [Website](https://align-site.pages.dev) ·
-[Docs](https://align-site.pages.dev/docs/en/) · [Releases](https://align-site.pages.dev)
+[![Release](https://img.shields.io/github/v/release/kevinflynn0503/align?include_prereleases&label=release)](https://github.com/kevinflynn0503/align/releases)
+[![CI](https://github.com/kevinflynn0503/align/actions/workflows/ci.yml/badge.svg)](https://github.com/kevinflynn0503/align/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%2B%20Multica-blue)](#license)
+![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)
 
-- No account and no cloud service. Align runs on your machine and drives the CLIs you have
-  installed and signed in to.
-- Work is organised as a tree: projects, channels, work items and sub-tasks, each with priority,
-  status and assigned agents.
-- Each task runs in its own Git worktree. Results come back as a candidate commit for you to review
-  and merge.
-- Project definitions, work items and notes are plain files in the repository (`.work/`). Run logs
-  and app state stay outside it (`~/.align/`).
+[**Download for macOS**](https://github.com/kevinflynn0503/align/releases/latest/download/Align-mac-arm64.dmg) ·
+[Website](https://kevinflynn0503.github.io/align/) ·
+[Docs](apps/docs/en) ·
+[简体中文](README.zh-CN.md)
 
-> **Status: early preview (v0.1).** macOS on Apple Silicon is the only platform tested so far. The
-> Windows installer is built by CI but has not been tested.
+<img src="docs/images/project-en-dark.png" alt="Align project overview" width="100%" />
+
+</div>
+
+## Why Align
+
+You already have strong coding agents. What is missing is a place to run several of them on one
+real project without losing track: who is doing what, what is waiting on you, and what changed.
+
+- **Local and yours.** No account, no cloud. Align drives the CLIs you installed and signed in to.
+- **A tree, not a chat log.** Projects split into channels and tasks; each task has an owner, a
+  state and acceptance criteria, stored as plain files in your repo (`.work/`).
+- **Parallel, isolated runs.** Every task runs in its own Git worktree and comes back as a
+  candidate commit you review and merge.
+- **Layered agents.** A front desk that sees all your projects, a lead per project, a lead per
+  channel, and executors per task — each with the right conversation memory.
+
+## Features
+
+<table>
+<tr>
+<td width="50%"><b>Channels and the work tree</b><br/>Long-lived areas of responsibility, each with its own tasks, documents and lead.<br/><br/><img src="docs/images/channel-en-dark.png" alt="Channel work tree" /></td>
+<td width="50%"><b>Talk to the project lead</b><br/>Describe a goal; the lead proposes channels and tasks, you confirm, it dispatches.<br/><br/><img src="docs/images/lead-en-dark.png" alt="Project lead conversation" /></td>
+</tr>
+<tr>
+<td width="50%"><b>Your squad of agents</b><br/>Each agent is a CLI, a model, skills and permissions. See who is running, waiting or idle.<br/><br/><img src="docs/images/agents-en-dark.png" alt="Agents" /></td>
+<td width="50%"><b>Review before anything lands</b><br/>Runs end as candidate commits on their own branch; checks run, you review the diff and merge.<br/><br/><img src="docs/images/project-en-dark.png" alt="Review" /></td>
+</tr>
+</table>
 
 ## Install
 
-Download the latest `.dmg` (macOS) or `.exe` (Windows) from [Releases](https://align-site.pages.dev).
+1. Download **[Align for macOS (Apple Silicon)](https://github.com/kevinflynn0503/align/releases/latest/download/Align-mac-arm64.dmg)** and drag it to Applications.
+2. Install and sign in to at least one agent CLI, for example
+   [Claude Code](https://docs.anthropic.com/en/docs/claude-code) or [Codex](https://github.com/openai/codex).
+3. Open Align, pick your front-desk agent, open a repository.
 
-The builds are not notarized. On macOS, right-click `Align.app` and choose **Open** the first time.
+Align updates itself: new versions download in the background and apply on the next restart
+(**Settings → About & updates**).
 
-You also need at least one supported CLI installed and signed in, for example `claude` or `codex`.
-Browsing and editing a project's work tree works without one.
+> **Status: early preview.** macOS on Apple Silicon only for now.
 
-## Supported CLIs
+## Supported agent CLIs
 
-Every CLI runs through Align's agent runtime (`align-runtime`), which Align's Host starts and
-serves: Claude Code, Codex, DeepSeek Harness, Kiro, Antigravity, OpenCode, Cursor, GitHub Copilot,
-Kimi, Hermes Agent and Pi. Images and files you attach to a message reach the agent, and files an
-agent hands back appear in the conversation.
+Claude Code · Codex · OpenCode · Cursor · GitHub Copilot · Kimi · Kiro · Antigravity · Hermes
+Agent · Pi · DeepSeek Harness
 
-Align never writes to your global CLI configuration (`~/.claude`, `~/.codex`,
-`~/.config/opencode`). Skills, MCP servers and instructions are injected per run through a run
-directory, arguments and environment variables.
+Align never writes to your global CLI configuration (`~/.claude`, `~/.codex`, …). Skills, MCP
+servers and instructions are injected per run.
 
 ## How a task runs
 
-1. You describe a goal to the coordinator agent.
-2. The coordinator proposes a split into work items with acceptance criteria. You accept it and it
-   is written to `.work/`.
-3. Dispatched items run in parallel, each in its own worktree on branch `agent/<task>`, with the
-   built-in role skills and the `align` MCP server attached.
-4. Questions and permission requests from agents appear in one inbox.
-5. When a run ends, Align produces a candidate commit, syncs the target branch and runs the
-   project's checks. You review the diff and merge or send it back.
+```mermaid
+flowchart LR
+  You -->|goal| Lead[Project lead]
+  Lead -->|proposal| You
+  Lead -->|dispatch| E1[Executor · worktree]
+  Lead -->|hand a channel| CL[Channel lead]
+  CL -->|dispatch| E2[Executor · worktree]
+  E1 & E2 -->|candidate commit| Review[Checks + your review]
+  Review -->|merge| Main[(main)]
+```
 
-Known limits: proposals can be accepted or dismissed but not edited in place; merging always needs
-a person; path claims warn about overlap but do not block it; cross-model review must be dispatched
-by hand.
+1. You describe a goal to the project lead.
+2. It proposes channels and tasks with acceptance criteria; you accept and they are written to `.work/`.
+3. Tasks run in parallel, each in its own worktree, with Align's skills and MCP tools attached.
+4. Questions and permission requests land in one inbox.
+5. A finished run becomes a candidate commit; checks run; you review and merge or send it back.
 
 ## Build from source
 

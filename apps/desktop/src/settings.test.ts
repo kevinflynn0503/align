@@ -18,12 +18,20 @@ test("preserves notification and Host lifecycle preferences across concurrent sa
     JSON.stringify({ notifications: false, stopHostOnQuit: true }),
   );
   await loadDesktopSettings();
-  expect(desktopSettings()).toEqual({ notifications: false, stopHostOnQuit: true });
+  expect(desktopSettings()).toEqual({
+    notifications: false,
+    stopHostOnQuit: true,
+    autoUpdate: true,
+  });
   await Promise.all([
     saveDesktopSettings({ notifications: true }),
     saveDesktopSettings({ stopHostOnQuit: false }),
   ]);
-  expect(await loadDesktopSettings()).toEqual({ notifications: true, stopHostOnQuit: false });
+  expect(await loadDesktopSettings()).toEqual({
+    notifications: true,
+    stopHostOnQuit: false,
+    autoUpdate: true,
+  });
   expect(JSON.parse(await readFile(join(location.directory, "settings.json"), "utf8"))).toEqual(
     desktopSettings(),
   );

@@ -172,7 +172,11 @@ export function workStateFor(
  */
 export function workIsClosed(
   types: readonly WorkStateDeclaration[] | undefined,
-  work: { readonly workType?: string | undefined; readonly workState?: string | undefined; readonly status?: string | undefined },
+  work: {
+    readonly workType?: string | undefined;
+    readonly workState?: string | undefined;
+    readonly status?: string | undefined;
+  },
 ): boolean {
   if (work.workState) {
     const own = types?.find((type) => type.id === work.workType);

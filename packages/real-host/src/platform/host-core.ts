@@ -31,7 +31,13 @@ import { appWorkHandlers, type AppWorkSource } from "../plugins/work-bridge.js";
 import { canonicalRoot } from "../work/store/project-registry.js";
 import * as registry from "../work/store/project-registry.js";
 import { readFrontDesk, writeFrontDesk } from "./front-desk.js";
-import { DESK_AGENT_ID, deskAgent, deskRoot, ensureDeskRepository, writeDeskProjects } from "./desk.js";
+import {
+  DESK_AGENT_ID,
+  deskAgent,
+  deskRoot,
+  ensureDeskRepository,
+  writeDeskProjects,
+} from "./desk.js";
 import { mkdirSync } from "node:fs";
 import { WorkflowFiles } from "../work/workflow.js";
 import { channelOutline } from "../work/top-channels.js";
