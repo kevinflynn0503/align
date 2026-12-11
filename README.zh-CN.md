@@ -13,8 +13,8 @@ Claude Code、Codex、OpenCode、Cursor 等，在同一个项目里并行工作�
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)
 
 [**下载 macOS 版**](https://github.com/kevinflynn0503/align/releases/latest/download/Align-mac-arm64.dmg) ·
-[官网](https://kevinflynn0503.github.io/align/) ·
-[文档](https://kevinflynn0503.github.io/align/docs/) ·
+[官网](https://align-site.pages.dev/) ·
+[文档](https://align-site.pages.dev/docs/) ·
 [English](README.md)
 
 <img src="docs/images/channel-zh-light.png" alt="频道工作树" width="100%" />

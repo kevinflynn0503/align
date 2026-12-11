@@ -11,7 +11,8 @@
     "dev": "pnpm demo && pnpm showcase && vite",
     "build": "pnpm demo && pnpm showcase && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.demo.json --noEmit && tsc -p tsconfig.showcase.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.demo.json --noEmit && tsc -p tsconfig.showcase.json --noEmit",
+    "deploy": "bash scripts/deploy-cloudflare.sh"
   },
   "devDependencies": {
     "@tailwindcss/vite": "catalog:",

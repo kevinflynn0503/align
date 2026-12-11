@@ -13,8 +13,8 @@ Claude Code, Codex, OpenCode, Cursor and more — on one project, side by side, 
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)
 
 [**Download for macOS**](https://github.com/kevinflynn0503/align/releases/latest/download/Align-mac-arm64.dmg) ·
-[Website](https://kevinflynn0503.github.io/align/) ·
-[Docs](https://kevinflynn0503.github.io/align/docs/en/) ·
+[Website](https://align-site.pages.dev/) ·
+[Docs](https://align-site.pages.dev/docs/en/) ·
 [简体中文](README.zh-CN.md)
 
 <img src="docs/images/channel-en-dark.png" alt="Channel work tree" width="100%" />
