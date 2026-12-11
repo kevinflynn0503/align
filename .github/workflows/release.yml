@@ -60,3 +60,14 @@ jobs:
           APPLE_API_KEY: ${{ runner.temp }}/keys/AuthKey.p8
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+
+      # One release, created once with every file: electron-builder publishing the DMG and the ZIP in
+      # parallel created two drafts for one tag.
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd apps/desktop/release
+          gh release create "${GITHUB_REF_NAME}" *.dmg *.zip *.blockmap latest-mac.yml \
+            --repo "${GITHUB_REPOSITORY}" --draft --title "Align ${GITHUB_REF_NAME#v}" --generate-notes

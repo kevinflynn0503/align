@@ -22,7 +22,7 @@
     "package:mac": "pnpm run build:package && electron-builder --mac",
     "package:win": "pnpm run build:package && electron-builder --win",
     "e2e": "electron-vite build && node e2e/sidebar.e2e.mjs",
-    "release:mac": "pnpm run build:package && electron-builder --mac --publish always"
+    "release:mac": "pnpm run build:package && electron-builder --mac --publish never"
   },
   "devDependencies": {
     "@align/cli": "workspace:*",
