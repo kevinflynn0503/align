@@ -1,0 +1,143 @@
+diff --git a/server/internal/daemon/align_embedded.go b/server/internal/daemon/align_embedded.go
+new file mode 100644
+index 0000000..94193e1
+--- /dev/null
++++ b/server/internal/daemon/align_embedded.go
+@@ -0,0 +1,43 @@
++// Added by Align: see third_party/multica/PATCHES.md.
++
++package daemon
++
++import (
++	"fmt"
++	"strings"
++
++	"github.com/multica-ai/multica/server/internal/daemon/execenv"
++)
++
++// buildAlignChatPrompt is the per-turn prompt of an embedded chat task: the
++// skills the person selected, their message, and the files attached to it.
++func buildAlignChatPrompt(task Task, opts promptOpts) string {
++	var b strings.Builder
++	refs := opts.chatSkillRefs
++	if refs == nil {
++		refs = uniqueSlashSkillRefs(chatSkillMatches(task))
++	}
++	if block := explicitSkillSelectionBlock(task, refs, opts.skillDirectories); block != "" {
++		b.WriteString(block)
++	}
++	if !opts.omitChatMessage {
++		message := task.ChatMessage
++		if task.PriorSessionID != "" && task.ChatResumeMessage != nil {
++			message = *task.ChatResumeMessage
++		}
++		b.WriteString(message)
++		b.WriteString("\n")
++	}
++	if len(task.ChatMessageAttachments) > 0 {
++		b.WriteString("\nFiles attached to this message:\n")
++		for _, a := range task.ChatMessageAttachments {
++			if a.ContentType != "" {
++				fmt.Fprintf(&b, "- id=%s filename=%q content_type=%s\n", a.ID, a.Filename, a.ContentType)
++			} else {
++				fmt.Fprintf(&b, "- id=%s filename=%q\n", a.ID, a.Filename)
++			}
++		}
++		fmt.Fprintf(&b, "Fetch each with `%s attachment download <id> -o <directory>` before using it.\n", execenv.AlignCLICommand())
++	}
++	return b.String()
++}
+diff --git a/server/internal/daemon/execenv/align_embedded.go b/server/internal/daemon/execenv/align_embedded.go
+new file mode 100644
+index 0000000..a0670b0
+--- /dev/null
++++ b/server/internal/daemon/execenv/align_embedded.go
+@@ -0,0 +1,45 @@
++// Added by Align: see third_party/multica/PATCHES.md.
++
++package execenv
++
++import (
++	"os"
++	"strings"
++)
++
++// AlignEmbeddedEnv is set by the Align Host on the daemon it runs. In that
++// mode a chat task's runtime brief holds only what the Host supplies: the
++// agent's instructions, its skills and how to exchange files.
++const AlignEmbeddedEnv = "ALIGN_RUNTIME_EMBEDDED"
++
++// AlignEmbedded reports whether the daemon runs embedded in Align.
++func AlignEmbedded() bool {
++	return os.Getenv(AlignEmbeddedEnv) == "1"
++}
++
++// AlignCLICommand is the shell form of the daemon's own executable, which the
++// daemon exports to every task as ALIGN_RUNTIME_CLI_PATH.
++func AlignCLICommand() string {
++	if runtimeGOOS == "windows" {
++		return `& "$env:ALIGN_RUNTIME_CLI_PATH"`
++	}
++	return `"$ALIGN_RUNTIME_CLI_PATH"`
++}
++
++func alignTempDir() string {
++	if runtimeGOOS == "windows" {
++		return `"$env:TEMP"`
++	}
++	return `"$TMPDIR"`
++}
++
++func buildAlignChatBrief(provider string, ctx TaskContextForEnv) string {
++	var b strings.Builder
++	writeAgentIdentity(&b, ctx)
++	writeSkills(&b, provider, ctx)
++	cli := AlignCLICommand()
++	b.WriteString("## Files\n\n")
++	b.WriteString("Files the person attaches to a message are listed under it by id. Fetch one with `" + cli + " attachment download <id> -o " + alignTempDir() + "`; it prints the saved file's absolute path as JSON. Read it from there (images included) — keep downloads out of the project directory.\n\n")
++	b.WriteString("To hand the person a file you produced (a report, an image, an archive), run `" + cli + " attachment upload <local-path>`; it then appears in the conversation, where the person can open it. A local path written in your reply is not something they can open, so upload the file instead.\n")
++	return b.String()
++}
+diff --git a/server/internal/daemon/execenv/runtime_config_sections.go b/server/internal/daemon/execenv/runtime_config_sections.go
+index de6f702..49a7144 100644
+--- a/server/internal/daemon/execenv/runtime_config_sections.go
++++ b/server/internal/daemon/execenv/runtime_config_sections.go
+@@ -1,3 +1,5 @@
++// Modified by Align: see third_party/multica/PATCHES.md.
++
+ package execenv
+ 
+ import (
+@@ -1178,6 +1180,11 @@ func buildMetaSkillSegments(provider string, ctx TaskContextForEnv) (string, []b
+ 		start, kind = b.Len(), next
+ 	}
+ 	taskKind := classifyTask(ctx)
++	// Align: an embedded chat task gets only what the application supplies.
++	if AlignEmbedded() && taskKind == kindChat {
++		brief := buildAlignChatBrief(provider, ctx)
++		return brief, []briefSegment{{kind: briefSegmentRules, text: brief}}
++	}
+ 
+ 	// Session Continuity Notice, Task Initiator (now On Behalf Of) and
+ 	// Connected Apps used to be rendered here. They are per-run values, so
+diff --git a/server/internal/daemon/prompt.go b/server/internal/daemon/prompt.go
+index e551bd9..58beb76 100644
+--- a/server/internal/daemon/prompt.go
++++ b/server/internal/daemon/prompt.go
+@@ -1,3 +1,5 @@
++// Modified by Align: see third_party/multica/PATCHES.md.
++
+ package daemon
+ 
+ import (
+@@ -794,6 +796,10 @@ func buildChatPrompt(task Task) string {
+ }
+ 
+ func buildChatPromptWithOptions(task Task, opts promptOpts) string {
++	// Align: an embedded chat turn carries the message and its files only.
++	if execenv.AlignEmbedded() {
++		return buildAlignChatPrompt(task, opts)
++	}
+ 	// Legacy compatibility for historical proactive-introduction sessions.
+ 	// New agent creation no longer creates a chat or runs this prompt.
+ 	if task.ChatIntro {

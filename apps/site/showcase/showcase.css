@@ -1,0 +1,56 @@
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.showcase-badge {
+  position: fixed;
+  z-index: 1000;
+  top: 10px;
+  left: 50%;
+  min-width: max-content;
+  margin: 0;
+  padding: 4px 10px;
+  transform: translateX(-50%);
+  border: 1px solid var(--purple-border);
+  border-radius: 999px;
+  background: var(--purple-bg);
+  color: var(--text-2);
+  font: 500 12px/1.4 var(--font-sans);
+  pointer-events: none;
+}
+
+.showcase-failure {
+  box-sizing: border-box;
+  width: min(520px, calc(100% - 48px));
+  margin: 18vh auto 0;
+  padding: 28px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+}
+
+.showcase-failure h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.showcase-failure p {
+  color: var(--text-2);
+}
+
+.showcase-failure button {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-ink);
+  cursor: pointer;
+}

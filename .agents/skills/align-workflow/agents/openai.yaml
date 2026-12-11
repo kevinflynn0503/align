@@ -1,0 +1,4 @@
+interface:
+  display_name: "使用 Align 组织工作"
+  short_description: "用 Align 管理项目、设计资料、节点、Agent 协作与可验证交付"
+  default_prompt: "使用 $align-workflow 组织当前项目，维护工作节点、设计资料和交付结果。"

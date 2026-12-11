@@ -1,0 +1,103 @@
+/* The editor's controls use Align tokens. Drawing colours remain authored scene data. */
+.align-prototype .excalidraw,
+.align-prototype .excalidraw.theme--dark {
+  --ui-font: var(--font-sans);
+  --default-button-size: var(--row);
+  --lg-button-size: var(--row);
+  --sidebar-width: 280px;
+  --color-gray-10: var(--panel-2);
+  --color-gray-20: var(--block);
+  --color-gray-30: var(--line-2);
+  --color-gray-40: var(--text-4);
+  --color-gray-50: var(--text-3);
+  --color-gray-60: var(--text-2);
+  --color-gray-80: var(--text-1);
+  --color-gray-85: var(--text-1);
+  --color-gray-90: var(--text-1);
+  --color-gray-100: var(--text-1);
+}
+
+/* Upstream has hard-coded effects as well as variables, including popovers and selection. */
+.align-prototype .excalidraw *,
+.align-prototype .excalidraw *::before,
+.align-prototype .excalidraw *::after {
+  box-shadow: none !important;
+}
+
+.align-prototype .excalidraw .Island,
+.align-prototype .excalidraw .dropdown-menu-container,
+.align-prototype .excalidraw .Modal__content,
+.align-prototype .excalidraw .popover {
+  border: 1px solid var(--line-2);
+}
+
+.align-prototype .excalidraw .ToolIcon__icon,
+.align-prototype .excalidraw .sidebar-trigger,
+.align-prototype .excalidraw .help-icon {
+  height: var(--row);
+  min-height: var(--row);
+}
+
+.align-prototype .excalidraw .ToolIcon__icon,
+.align-prototype .excalidraw .help-icon {
+  width: var(--row);
+}
+
+.align-prototype .excalidraw .welcome-screen-center__heading {
+  font-family: var(--font-sans);
+  color: var(--text-1);
+  font-size: 20px;
+}
+
+.align-prototype .excalidraw .welcome-screen-menu-item {
+  color: var(--text-2);
+}
+
+.align-prototype .excalidraw .sidebar-triggers {
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+}
+
+.align-prototype .excalidraw .sidebar-tab-trigger {
+  flex: 0 0 auto;
+  width: auto;
+  height: var(--row);
+  padding: 0 10px;
+  white-space: nowrap;
+  --button-border: transparent;
+  --button-hover-border: transparent;
+}
+
+.align-prototype .excalidraw .sidebar-tab-trigger[data-state="active"] {
+  --button-bg: var(--purple-bg);
+  --button-hover-bg: var(--purple-bg);
+  --button-border: transparent;
+  color: var(--purple);
+}
+
+/* 0.18.1 lacks override slots for these two surfaces. Their actions are routed
+   via onChange/updateScene to our Sidebar; hide only the replaced surfaces to
+   avoid a flash before that state update. All drawing/properties/zoom/undo UI stays. */
+.align-prototype .excalidraw .sidebar-trigger__label-element:has(.default-sidebar-trigger),
+.align-prototype .excalidraw .default-sidebar,
+.align-prototype .excalidraw .HelpDialog {
+  display: none;
+}
+
+.prototype-presentation-bar {
+  position: absolute;
+  z-index: 20;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  min-width: 0;
+  min-height: var(--row);
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+}

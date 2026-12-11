@@ -1,0 +1,115 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+  # vite / electron-vite pull in esbuild, whose postinstall validates its
+  # platform binary; without this pnpm warns on every install.
+  esbuild: true
+
+# Dependency-safety settings. These lived in .npmrc, where pnpm 11 silently
+# ignored all four: `pnpm config get engine-strict` returned undefined and the
+# lockfile recorded autoInstallPeers: true, the opposite of what .npmrc asked
+# for. Settings only take effect from here.
+engineStrict: true
+saveExact: true
+strictPeerDependencies: true
+autoInstallPeers: false
+
+# app-builder-lib declares a non-optional peer on the Squirrel.Windows target
+# builder. electron-builder.yml ships nsis for Windows and never Squirrel, so
+# installing it would add a packaging path the product does not have.
+peerDependencyRules:
+  ignoreMissing:
+    - electron-builder-squirrel-windows
+    # vitepress (apps/docs) bundles Algolia DocSearch, whose optional peer is unused:
+    # the docs use VitePress local search.
+    - search-insights
+  # @excalidraw/excalidraw 0.18 declares React 19 as a peer itself, but pins
+  # @radix-ui/react-tabs 1.0.2, whose internals still say react ^16–18. They
+  # run on 19 unchanged (Excalidraw's own React 19 support goes through them);
+  # the mismatch is a stale declaration, not a break.
+  allowedVersions:
+    "@radix-ui/react-tabs@1.0.2>react": "19"
+    "@radix-ui/react-tabs@1.0.2>react-dom": "19"
+    "@radix-ui/react-collection@1.0.1>react": "19"
+    "@radix-ui/react-collection@1.0.1>react-dom": "19"
+    "@radix-ui/react-compose-refs@1.0.0>react": "19"
+    "@radix-ui/react-context@1.0.0>react": "19"
+    "@radix-ui/react-direction@1.0.0>react": "19"
+    "@radix-ui/react-id@1.0.0>react": "19"
+    "@radix-ui/react-presence@1.0.0>react": "19"
+    "@radix-ui/react-presence@1.0.0>react-dom": "19"
+    "@radix-ui/react-primitive@1.0.1>react": "19"
+    "@radix-ui/react-primitive@1.0.1>react-dom": "19"
+    "@radix-ui/react-roving-focus@1.0.2>react": "19"
+    "@radix-ui/react-roving-focus@1.0.2>react-dom": "19"
+    "@radix-ui/react-slot@1.0.1>react": "19"
+    "@radix-ui/react-use-callback-ref@1.0.0>react": "19"
+    "@radix-ui/react-use-controllable-state@1.0.0>react": "19"
+    "@radix-ui/react-use-layout-effect@1.0.0>react": "19"
+
+# `zod` is not imported directly: it is the required peer of
+# @modelcontextprotocol/sdk, and strictPeerDependencies makes that a dependency
+# the Host has to declare.
+catalog:
+  "@tanstack/react-query": "5.101.4"
+  "@types/node": "24.13.3"
+  "@types/react": "19.2.17"
+  "@types/react-dom": "19.2.3"
+  electron: "43.2.0"
+  electron-builder: "26.15.3"
+  electron-vite: "5.0.0"
+  react: "19.2.8"
+  react-dom: "19.2.8"
+  typescript: "7.0.2"
+  vite: "7.3.6"
+  vitest: "4.1.10"
+  clsx: 2.1.1
+  tailwind-merge: 3.6.0
+  "@fontsource-variable/lexend": 5.3.0
+  "@mantine/core": 9.6.0
+  "@mantine/hooks": 9.6.0
+  "@mantine/spotlight": 9.6.0
+  "@mantine/notifications": 9.6.0
+  "@mantine/modals": 9.6.0
+  "@tabler/icons-react": 3.46.0
+  "@tanstack/react-table": 8.21.3
+  motion: 13.2.0
+  react-markdown: 10.1.0
+  remark-gfm: 4.0.1
+  mermaid: 11.17.2
+  "@dicebear/core": 9.4.3
+  "@dicebear/collection": 9.4.2
+  "@fontsource/geist-mono": 5.3.0
+  tailwindcss: 4.3.3
+  "@tailwindcss/vite": 4.3.3
+  "@vitejs/plugin-react": 5.2.0
+  "@testing-library/dom": 10.4.1
+  "@testing-library/react": 16.3.3
+  "@testing-library/user-event": 14.6.7
+  yaml: 2.9.0
+  happy-dom: 20.11.2
+  commander: 15.0.0
+  zod: 4.5.4
+  "@milkdown/kit": 7.22.1
+  "@milkdown/crepe": 7.22.1
+  "@milkdown/react": 7.22.1
+  "@codemirror/language": 6.12.4
+  "@codemirror/language-data": 6.5.2
+  "@lezer/highlight": 1.2.3
+  "@excalidraw/excalidraw": 0.18.1
+  "@xyflow/react": 12.10.0
+  "@mozilla/readability": 0.6.0
+  pdfjs-dist: 6.3.289
+  linkedom: 0.18.13
+  "@modelcontextprotocol/sdk": 1.27.1
+  fflate: 0.8.2
+  playwright: 1.63.0
+  react-resizable-panels: 4.24.2
+  electron-updater: 6.6.2
+catalogMode: strict
+
+linkWorkspacePackages: deep

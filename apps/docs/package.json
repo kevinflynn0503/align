@@ -1,0 +1,20 @@
+{
+  "name": "@align/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bilingual user documentation for Align.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev --port 5180",
+    "build": "vitepress build",
+    "preview": "vitepress preview --port 5181"
+  },
+  "dependencies": {
+    "@fontsource-variable/lexend": "catalog:",
+    "@fontsource/geist-mono": "catalog:",
+    "mermaid": "catalog:",
+    "vitepress": "1.6.4",
+    "vue": "3.5.13"
+  }
+}

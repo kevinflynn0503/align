@@ -1,0 +1,9 @@
+format: align-workflow/v1
+id: align
+title: Align
+mode: files
+root_node: align
+definition: definition.yaml
+nodes: nodes.yaml
+context: context.yaml
+coordinatorId: ada

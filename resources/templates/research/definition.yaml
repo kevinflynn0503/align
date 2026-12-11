@@ -1,0 +1,79 @@
+name: 研究项目
+description: 围绕问题开展调研和实验，保留证据与结论。
+scenario: research
+types:
+  project:
+    label: 项目
+    role: project
+    states: [active, archived]
+    children: [research, experiment, task]
+  research:
+    label: 调研
+    role: work
+    states: [question, investigating, concluded]
+    state_labels: { question: 待研究, investigating: 研究中, concluded: 已形成结论 }
+    children: [experiment, task]
+  experiment:
+    label: 实验
+    role: work
+    states: [planned, testing, evaluated]
+    state_labels: { planned: 待实验, testing: 实验中, evaluated: 已评估 }
+    children: [task]
+  task:
+    label: 执行任务
+    role: task
+    states: [draft, ready, in_progress, blocked, review, done, canceled]
+    children: [task]
+# The words every type that does not name its own shows for a state. Without
+# these a project made from this template shows raw ids (`active`, `draft`).
+state_labels:
+  active: 持续维护
+  archived: 已归档
+  draft: 待明确
+  ready: 可开始
+  in_progress: 进行中
+  blocked: 有阻塞
+  review: 待审阅或验收
+  done: 已完成
+  canceled: 已取消
+context_kinds: [document, verification, external]
+context_states: [draft, adopted, reference]
+views:
+  work:
+    label: 工作
+    purpose: 查看研究问题的拆分、负责人和当前进展。
+    source: nodes
+    renderer: work
+    roles: [work, task]
+  investigations:
+    label: 调研
+    purpose: 按问题整理调研记录与支撑它们的证据。
+    source: nodes
+    renderer: table
+    table_id: investigations
+    types: [research]
+  experiments:
+    label: 实验
+    purpose: 记录每个实验的假设与实际结果。
+    source: nodes
+    renderer: table
+    table_id: experiments
+    types: [experiment]
+  context:
+    label: 资料
+    purpose: 从当前研究打开相关论文、笔记与数据。
+    source: context
+    renderer: context
+tables:
+  investigations:
+    title: 调研
+    node_type: research
+    columns:
+      - { key: evidence, label: 证据, type: text }
+  experiments:
+    title: 实验
+    node_type: experiment
+    columns:
+      - { key: hypothesis, label: 假设, type: text }
+      - { key: outcome, label: 结果, type: text }
+navigation: [chat, notes, space, work, "view:investigations", "view:experiments", context]

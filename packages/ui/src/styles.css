@@ -1,0 +1,1129 @@
+@layer theme, base, mantine, components, utilities;
+
+@import "tailwindcss";
+/* the stylesheet is consumed from other roots (dev/, apps/desktop); scan our own sources explicitly */
+@source "./";
+@source "../dev";
+@import "@mantine/core/styles.layer.css";
+@import "@mantine/notifications/styles.layer.css";
+@import "@mantine/spotlight/styles.layer.css";
+@import "@fontsource-variable/lexend";
+@import "@fontsource/geist-mono";
+/* The Markdown surface's own CSS. Its palette theme (`theme/classic.css`) is
+   deliberately not imported: the tokens it would set are declared as ours at
+   the end of this file, and the two it declares for drop shadows are left
+   undefined, so every rule that asks for one resolves to nothing. */
+@import "@milkdown/crepe/theme/common/style.css" layer(components);
+
+/*
+ * Tokens modelled on Tutti's theme.css: Lexend + PingFang, one 10px radius,
+ * text as one grey at three opacities, one purple for selection/attention,
+ * pastel tints for board columns. Mantine reads these through theme.tsx.
+ *
+ * Dark is the same table restated under html[data-theme="dark"], which
+ * src/lib/theme-mode.tsx writes before the first paint. It is an explicit
+ * attribute, not `prefers-color-scheme`, because the user may force a mode.
+ */
+:root {
+  --brand-surface: rgb(250 249 247);
+  color-scheme: light;
+
+  --font-sans:
+    "Lexend Variable", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
+
+  --shell: rgb(244 245 247);
+  --panel: rgb(255 255 255);
+  --panel-2: rgb(250 250 251);
+  /* the primary surface: charcoal in light, near-white in dark */
+  --ink: rgb(43 43 46);
+  --on-ink: rgb(255 255 255);
+  --ink-hover: rgb(0 0 0);
+  /* the canvas paper: dot grid and the grey a node keeps when nobody owns it */
+  --dots: rgb(60 60 60 / 13%);
+  --text-1: rgb(60 60 60);
+  --text-2: rgb(60 60 60 / 70%);
+  --text-3: rgb(60 60 60 / 50%);
+  --text-4: rgb(60 60 60 / 30%);
+  /* hairlines: enough to separate, never enough to frame */
+  --line-1: rgb(60 60 60 / 6%);
+  --line-2: rgb(60 60 60 / 9%);
+  --hover: rgb(60 60 60 / 5%);
+  /* behind the centred detail panel: a light veil, never a blur */
+  --scrim: rgb(20 20 24 / 18%);
+  --block: rgb(60 60 60 / 4%);
+  --active: rgb(60 60 60 / 8%);
+
+  --purple: rgb(109 127 245);
+  --purple-bg: rgb(238 237 251);
+  /* the text-selection highlight: clearly visible on the page and on a message bubble */
+  --selection: rgb(109 127 245 / 30%);
+  --purple-border: rgb(109 127 245 / 24%);
+  --blue: rgb(65 130 245);
+  --green: rgb(34 168 110);
+  --amber: rgb(234 121 8);
+  --red: rgb(220 38 38);
+  --folder: rgb(80 175 238);
+
+  --tint-purple: rgb(238 237 251);
+  --tint-green: rgb(232 246 238);
+  --tint-red: rgb(253 236 235);
+  --tint-amber: rgb(253 243 230);
+  --tint-blue: rgb(233 240 253);
+  --tint-grey: rgb(240 240 242);
+
+  /* one height for every clickable row (32 §12.2 V3) */
+  --row: 32px;
+  /* every field is one row tall (theme.ts gives each field size sm) */
+  --input-height-sm: var(--row);
+  --mantine-color-default-border: var(--line-1);
+}
+
+html[data-theme="dark"] {
+  --brand-surface: rgb(250 249 247);
+  color-scheme: dark;
+
+  /* neutral near-black, no blue cast: the shell under the panel, raised surfaces a step above */
+  --shell: rgb(11 11 11);
+  --panel: rgb(20 20 20);
+  --panel-2: rgb(27 27 27);
+  /* one near-white at the same 100/70/50/30 ramp the light theme uses */
+  --text-1: rgb(237 237 237);
+  --text-2: rgb(237 237 237 / 70%);
+  --text-3: rgb(237 237 237 / 48%);
+  --text-4: rgb(237 237 237 / 28%);
+  /* lines and states are white at low alpha where light uses black */
+  --line-1: rgb(255 255 255 / 5%);
+  --line-2: rgb(255 255 255 / 8%);
+  --hover: rgb(255 255 255 / 5%);
+  --scrim: rgb(0 0 0 / 40%);
+  --block: rgb(255 255 255 / 5%);
+  --active: rgb(255 255 255 / 10%);
+
+  /* the accent lifted until it reads against the panel, its wash left translucent */
+  --purple: rgb(150 163 252);
+  /* selection is a neutral lift on near-black; the accent stays for marks and links */
+  --purple-bg: rgb(255 255 255 / 8%);
+  --selection: rgb(150 163 252 / 40%);
+  --purple-border: rgb(150 163 252 / 36%);
+  --blue: rgb(109 165 255);
+  --green: rgb(62 196 137);
+  --amber: rgb(240 158 62);
+  --red: rgb(244 113 108);
+  --folder: rgb(108 190 245);
+
+  /* board columns and tags: the same hues, washed to the ~20-unit separation
+     from the surface that the light tints have, so a column never glows */
+  --tint-purple: rgb(120 132 250 / 11%);
+  --tint-green: rgb(52 190 130 / 12%);
+  --tint-red: rgb(240 100 95 / 10%);
+  --tint-amber: rgb(235 150 50 / 11%);
+  --tint-blue: rgb(80 150 250 / 10%);
+  --tint-grey: rgb(255 255 255 / 6%);
+
+  /* the primary flips: a charcoal button with white text becomes its mirror */
+  --ink: rgb(236 237 240);
+  --on-ink: rgb(11 11 11);
+  --ink-hover: rgb(255 255 255);
+  --dots: rgb(255 255 255 / 14%);
+
+  /* Mantine's own neutrals, so Menu/Modal/Select/Kbd/Notification sit on our panel */
+  --mantine-color-body: var(--panel);
+  --mantine-color-text: var(--text-1);
+  --mantine-color-dimmed: var(--text-3);
+  --mantine-color-default: var(--panel-2);
+  --mantine-color-default-hover: rgb(255 255 255 / 8%);
+  --mantine-color-default-border: var(--line-1);
+  --mantine-color-default-color: var(--text-1);
+  --mantine-color-placeholder: var(--text-4);
+  --mantine-color-disabled: rgb(255 255 255 / 5%);
+  --mantine-color-disabled-color: var(--text-4);
+  --mantine-color-anchor: var(--purple);
+  --mantine-color-error: var(--red);
+}
+
+/*
+ * One reading scale for Markdown, wherever it is drawn: `components/markdown.tsx`
+ * (read-only) and the Milkdown surface (edited in place) both take every size,
+ * leading and margin from here, so a document looks the same being read and
+ * being written. Not colours, so no dark table.
+ */
+:root {
+  --prose-size: 14px;
+  --prose-leading: 1.75;
+  /* between paragraphs, and around lists, quotes, code and tables */
+  --prose-para: 0.75em;
+  --prose-h1: 22px;
+  --prose-h1-leading: 1.3;
+  --prose-h1-mb: 16px;
+  --prose-h2: 17px;
+  --prose-h2-leading: 1.4;
+  --prose-h2-mt: 32px;
+  --prose-h2-mb: 8px;
+  --prose-h3: 15px;
+  --prose-h3-leading: 1.5;
+  --prose-h3-mt: 24px;
+  --prose-h3-mb: 6px;
+  --prose-list-indent: 1.5em;
+  --prose-list-gap: 0.25em;
+  --prose-code-size: 12px;
+  --prose-code-leading: 1.65;
+  /* tables, footnotes and captions: one notch under the body */
+  --prose-small: 12.5px;
+  /* the reading column: a document is this wide and no wider */
+  --prose-measure: 720px;
+}
+
+/*
+ * Window chrome. One measurement, `--titlebar-height`, is published from @align/contracts
+ * (lib/window-chrome.ts) and is also what the desktop main process centres the traffic lights
+ * on. Everything on the top line is derived from it here: the cards sit `--card-gap` below the
+ * window edge, so a title row inside a card is `--titlebar-row` tall and its centre is exactly
+ * half the titlebar. `--controls-inset` is where the native window controls end
+ * (Window Controls Overlay; 0 in a browser).
+ * The guide's preview card re-declares the inputs: it sits `--chrome-top` below the window
+ * edge and its workbench is flush with it.
+ */
+:root {
+  --controls-inset: env(titlebar-area-x, 0px);
+  --chrome-top: 0px;
+  --card-gap: 8px;
+  --card-border: 1px;
+  --card-radius: var(--radius-2xl);
+  /* The sidebar's slide. The panel's width and the title's inset both use it, so the two add up
+     to one motion. */
+  --sidebar-motion-ms: 280ms;
+  --sidebar-motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-guide-preview] {
+  --controls-inset: 0px;
+  --card-gap: 0px;
+  --card-border: 0px;
+  --card-radius: 0px;
+}
+:root,
+[data-guide-preview] {
+  --card-inset: calc(var(--card-gap) + var(--card-border));
+  --titlebar-row: calc(var(--titlebar-height) - 2 * (var(--chrome-top) + var(--card-inset)));
+  /* the left edge of a title row's text while the sidebar is away: past the window controls and
+     the expand button (8px gap, 28px button, 8px gap), measured from the card's inside edge */
+  --chrome-inset-collapsed: calc(var(--controls-inset) + 44px - var(--card-inset));
+}
+
+/* The rounded surface pages and conversation panes sit on. */
+.workbench-card {
+  border: var(--card-border) solid var(--line-1);
+  border-radius: var(--card-radius);
+}
+
+/* A title row: one line, centred on half the titlebar. Rows with wrapping content grow. */
+[data-titlebar-row] {
+  min-height: var(--titlebar-row);
+}
+/* The title row drags the window (and a double click zooms it); what can be clicked does not. */
+[data-titlebar-row] {
+  -webkit-app-region: drag;
+}
+[data-titlebar-row]
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [contenteditable]
+  ) {
+  -webkit-app-region: no-drag;
+}
+/* Left padding that clears the expand button while the sidebar is collapsed. It goes on the title
+   row only (`[data-titlebar-row]`): rows below the window controls stay flush left. */
+.chrome-pad {
+  padding-left: max(var(--chrome-pad, 20px), var(--chrome-inset, 0px));
+  transition: padding-left var(--sidebar-motion-ms) var(--sidebar-motion-ease);
+}
+/* Panels animate their size only while the sidebar or a pane is being toggled, never while a
+   handle is dragged or the window is resized. */
+[data-panel-animating] > [data-panel] {
+  transition: flex-grow var(--sidebar-motion-ms) var(--sidebar-motion-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-pad,
+  [data-panel-animating] > [data-panel] {
+    transition: none;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-shell: var(--shell);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-text-4: var(--text-4);
+  --color-line-1: var(--line-1);
+  --color-line-2: var(--line-2);
+  --color-hover: var(--hover);
+  --color-scrim: var(--scrim);
+  --color-block: var(--block);
+  --color-active: var(--active);
+  --color-purple: var(--purple);
+  --color-purple-bg: var(--purple-bg);
+  --color-purple-border: var(--purple-border);
+  --color-blue: var(--blue);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+  --color-folder: var(--folder);
+  --color-tint-purple: var(--tint-purple);
+  --color-tint-green: var(--tint-green);
+  --color-tint-red: var(--tint-red);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-blue: var(--tint-blue);
+  --color-tint-grey: var(--tint-grey);
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body {
+    @apply bg-shell text-text-1 font-sans text-[13px] leading-[1.45] antialiased;
+    overscroll-behavior: none;
+  }
+  ::selection {
+    background: var(--selection);
+  }
+  /*
+   * Scrollbars are quiet: no track, a thin thumb that only shows while the
+   * pointer is over the area that scrolls, a touch darker under the pointer.
+   * The same rule serves both themes because the thumb is a token.
+   */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *:hover::-webkit-scrollbar-thumb {
+    background-color: var(--line-2);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-4);
+  }
+  button {
+    text-align: left;
+  }
+  /* One soft focus ring for everything; never the browser's blue. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: none;
+  }
+  html[data-kbd] :focus-visible,
+  html[data-kbd] .mantine-focus-auto:focus-visible {
+    outline: 2px solid var(--purple-border);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  button,
+  a,
+  [role="button"] {
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease,
+      opacity 0.15s ease;
+  }
+}
+
+/*
+ * Mantine overrides that keep it in Tutti's language. Anything that floats is a
+ * `Surface`: the panel colour and one hairline, never a shadow and never a blur
+ * behind it (32 §12.2 V1, V4).
+ */
+.mantine-Modal-content,
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Spotlight-content {
+  box-shadow: none !important;
+  border: 1px solid var(--line-2);
+}
+.mantine-Menu-dropdown {
+  overflow-x: hidden;
+}
+.mantine-Menu-item {
+  min-width: 0;
+}
+.mantine-Menu-itemLabel {
+  min-width: 0;
+  overflow: hidden;
+}
+.mantine-NavLink-root {
+  color: var(--text-2);
+  transition: background-color 0.12s ease;
+}
+.mantine-NavLink-root:hover {
+  background: var(--hover);
+  color: var(--text-1);
+}
+.mantine-NavLink-root[data-active],
+.mantine-NavLink-root[data-active]:hover {
+  background: var(--active);
+  color: var(--text-1);
+  font-weight: 500;
+}
+.mantine-NavLink-root[data-active] .mantine-NavLink-section {
+  color: var(--text-1);
+}
+.mantine-Tree-label {
+  font-size: 12.5px;
+}
+/*
+ * A search result is one line of title over one line of path. A 140-character
+ * task title used to make a row four lines tall, which turned the result list
+ * into a staircase (32 §12.2 V5).
+ */
+.mantine-Spotlight-action,
+.mantine-Spotlight-actionBody {
+  min-width: 0;
+  overflow: hidden;
+}
+.mantine-Spotlight-actionLabel,
+.mantine-Spotlight-actionDescription {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@layer utilities {
+  .drag-region {
+    -webkit-app-region: drag;
+  }
+  .no-drag {
+    -webkit-app-region: no-drag;
+  }
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .caret::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 13px;
+    margin-left: 2px;
+    vertical-align: -2px;
+    background: var(--text-3);
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * The reading scale as classes, for `components/markdown.tsx`. The chat
+   * variant restates the variables rather than the rules, so a compact heading
+   * is still "the h2 rule", one notch down.
+   */
+  .prose {
+    font-size: var(--prose-size);
+    line-height: var(--prose-leading);
+  }
+  .prose-compact {
+    --prose-size: 13px;
+    --prose-leading: 1.6;
+    --prose-para: 0.5em;
+    --prose-h1: 15px;
+    --prose-h1-mb: 4px;
+    --prose-h2: 14px;
+    --prose-h2-mt: 12px;
+    --prose-h2-mb: 4px;
+    --prose-h3: 13px;
+    --prose-h3-mt: 10px;
+    --prose-h3-mb: 4px;
+  }
+  .prose-h1 {
+    font-size: var(--prose-h1);
+    line-height: var(--prose-h1-leading);
+    letter-spacing: -0.015em;
+    margin: 0 0 var(--prose-h1-mb);
+  }
+  .prose-h2 {
+    font-size: var(--prose-h2);
+    line-height: var(--prose-h2-leading);
+    margin: var(--prose-h2-mt) 0 var(--prose-h2-mb);
+  }
+  .prose-h3 {
+    font-size: var(--prose-h3);
+    line-height: var(--prose-h3-leading);
+    margin: var(--prose-h3-mt) 0 var(--prose-h3-mb);
+  }
+  .prose-code {
+    font-size: var(--prose-code-size);
+    line-height: var(--prose-code-leading);
+  }
+  /* the reading column: centred, and never wider than the measure */
+  .prose-measure {
+    max-width: var(--prose-measure);
+    margin-inline: auto;
+  }
+}
+
+/*
+ * ── The Markdown editor (Milkdown / Crepe) ──────────────────────────────
+ *
+ * Crepe is a themeable editor with a theme of its own: Georgia headings, warm
+ * paper, rounded 12px menus that float on two drop shadows. Everything below
+ * restates its variables as ours and flattens what the variables cannot
+ * reach, so the document reads exactly like `components/markdown.tsx` and
+ * every floating surface is a panel with one hairline (32 §12.2 V1, V4).
+ * There is one table here, not two: the tokens are ours in both themes, so
+ * dark needs nothing of its own.
+ */
+.milkdown {
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--text-1);
+  --crepe-color-surface: var(--panel);
+  --crepe-color-surface-low: var(--panel-2);
+  --crepe-color-on-surface: var(--text-1);
+  --crepe-color-on-surface-variant: var(--text-2);
+  --crepe-color-outline: var(--text-3);
+  --crepe-color-primary: var(--purple);
+  --crepe-color-secondary: var(--purple-bg);
+  --crepe-color-on-secondary: var(--text-1);
+  --crepe-color-inverse: var(--ink);
+  --crepe-color-on-inverse: var(--on-ink);
+  --crepe-color-inline-code: var(--text-2);
+  --crepe-color-error: var(--red);
+  --crepe-color-hover: var(--hover);
+  --crepe-color-selected: var(--purple-bg);
+  --crepe-color-inline-area: var(--block);
+
+  --crepe-base-font-size: var(--prose-size);
+  --crepe-font-title: var(--font-sans);
+  --crepe-font-default: var(--font-sans);
+  --crepe-font-code: var(--font-mono);
+}
+
+/*
+ * The document itself, on the `--prose-*` scale declared with the tokens: the
+ * reading column supplies the gutter. Blocks are spaced by margin, as the
+ * read-only renderer spaces them, so the two collapse the same way.
+ */
+.milkdown .ProseMirror {
+  padding: 0;
+  font-size: var(--prose-size);
+  line-height: var(--prose-leading);
+  color: var(--text-1);
+}
+.milkdown .ProseMirror p {
+  font-size: var(--prose-size);
+  line-height: var(--prose-leading);
+  padding: 0;
+  margin-block: var(--prose-para);
+}
+.milkdown .ProseMirror h1,
+.milkdown .ProseMirror h2,
+.milkdown .ProseMirror h3,
+.milkdown .ProseMirror h4,
+.milkdown .ProseMirror h5,
+.milkdown .ProseMirror h6 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  padding: 0;
+}
+.milkdown .ProseMirror h1 {
+  font-size: var(--prose-h1);
+  line-height: var(--prose-h1-leading);
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--prose-h1-mb);
+}
+.milkdown .ProseMirror h2 {
+  font-size: var(--prose-h2);
+  line-height: var(--prose-h2-leading);
+  margin: var(--prose-h2-mt) 0 var(--prose-h2-mb);
+}
+.milkdown .ProseMirror h3,
+.milkdown .ProseMirror h4,
+.milkdown .ProseMirror h5,
+.milkdown .ProseMirror h6 {
+  font-size: var(--prose-h3);
+  line-height: var(--prose-h3-leading);
+  margin: var(--prose-h3-mt) 0 var(--prose-h3-mb);
+}
+/* The first block starts flush; `markdown-editor.tsx` restates this for when a
+   cursor widget is the first child, so the document never jumps on focus. */
+.milkdown .ProseMirror > :first-child {
+  margin-top: 0;
+}
+.milkdown .ProseMirror a {
+  color: var(--purple);
+  text-decoration-color: color-mix(in srgb, var(--purple), transparent 60%);
+  text-underline-offset: 2px;
+}
+.milkdown .ProseMirror code {
+  display: inline;
+  color: var(--text-2);
+  background: var(--block);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.milkdown .ProseMirror pre {
+  background: var(--block);
+  border: 1px solid var(--line-1);
+  border-radius: 14px;
+}
+
+/* Lists: the label is the bullet, so it is the indent, one line tall. */
+.milkdown .ProseMirror ul,
+.milkdown .ProseMirror ol {
+  margin-block: var(--prose-para);
+}
+.milkdown .ProseMirror li ul,
+.milkdown .ProseMirror li ol {
+  margin-block: 0;
+}
+.milkdown .ProseMirror .milkdown-list-item-block {
+  margin-block: var(--prose-list-gap);
+}
+.milkdown .ProseMirror .milkdown-list-item-block p {
+  margin-block: 0;
+}
+.milkdown .milkdown-list-item-block li {
+  gap: 0;
+}
+.milkdown .milkdown-list-item-block li .label-wrapper {
+  width: var(--prose-list-indent);
+  height: calc(var(--prose-size) * var(--prose-leading));
+}
+.milkdown .milkdown-list-item-block li .label-wrapper .label {
+  width: auto;
+  height: auto;
+  padding: 0;
+  text-align: center;
+}
+.milkdown .milkdown-list-item-block li .label-wrapper svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* A quote: the same grey rule and quieter text as the read-only renderer. */
+.milkdown .ProseMirror blockquote {
+  margin-block: var(--prose-para);
+  padding-left: 12px;
+  color: var(--text-2);
+}
+.milkdown .ProseMirror blockquote::before {
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  border-radius: 0;
+  background: var(--line-2);
+}
+/* Crepe pads the rule 6px above and below; the rest makes the 16px the reader gets. */
+.milkdown .ProseMirror hr {
+  margin-block: calc(16px - 6px);
+  background-color: var(--line-1);
+}
+
+/* A code block is the read-only renderer's: block tint, one hairline, mono at the code size. */
+.milkdown .ProseMirror .milkdown-code-block {
+  margin-block: var(--prose-para);
+  padding: 8px 12px 10px;
+  background: var(--block);
+  border: 1px solid var(--line-1);
+  border-radius: 14px;
+}
+.milkdown .milkdown-code-block .cm-editor,
+.milkdown .milkdown-code-block .cm-gutters {
+  background: transparent;
+}
+/* the language button keeps its row while invisible; a shorter row, so the code starts near the top */
+.milkdown .milkdown-code-block .tools .language-button {
+  margin-bottom: 4px;
+}
+.milkdown .milkdown-code-block .cm-scroller,
+.milkdown .milkdown-code-block .milkdown-code-block-placeholder {
+  font-family: var(--font-mono);
+  font-size: var(--prose-code-size);
+  line-height: var(--prose-code-leading);
+}
+
+/*
+ * Syntax colours: `classHighlighter`'s `.tok-*` classes, painted once for the
+ * read-only Markdown (lib/code-highlight) and the editor's CodeMirror block
+ * alike. Only theme tokens, so dark needs no second table.
+ */
+.tok-keyword,
+.tok-operatorKeyword,
+.tok-modifier {
+  color: var(--purple);
+}
+.tok-string,
+.tok-string2,
+.tok-regexp,
+.tok-inserted {
+  color: var(--green);
+}
+.tok-number,
+.tok-bool,
+.tok-atom,
+.tok-literal {
+  color: var(--amber);
+}
+.tok-comment {
+  color: var(--text-3);
+  font-style: italic;
+}
+.tok-typeName,
+.tok-className,
+.tok-namespace,
+.tok-macroName {
+  color: var(--blue);
+}
+.tok-propertyName,
+.tok-labelName {
+  color: var(--text-2);
+}
+.tok-deleted,
+.tok-invalid {
+  color: var(--red);
+}
+.tok-heading,
+.tok-strong {
+  font-weight: 600;
+}
+.tok-emphasis {
+  font-style: italic;
+}
+.tok-link,
+.tok-url {
+  color: var(--purple);
+  text-decoration: underline;
+}
+
+/* A diagram in the editor's code block: centred, scrolls sideways, never wider than the column. */
+.milkdown .milkdown-code-block .preview-panel .preview {
+  overflow-x: auto;
+}
+.md-diagram {
+  display: flex;
+  justify-content: center;
+}
+.md-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+.md-diagram-error {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--tint-red);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.md-diagram-error-title {
+  margin: 0 0 4px;
+  font-weight: 500;
+  color: var(--red);
+}
+.md-diagram-error pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.md-diagram-error pre.md-diagram-error-source {
+  margin-top: 8px;
+  color: var(--text-1);
+}
+
+/* A table: hairline cells, a tinted header row, at the small size. */
+.milkdown .ProseMirror .milkdown-table-block {
+  margin-block: var(--prose-para);
+  font-size: var(--prose-small);
+}
+.milkdown .milkdown-table-block th,
+.milkdown .milkdown-table-block td {
+  border: 1px solid var(--line-1);
+  padding: 6px 10px;
+}
+.milkdown .milkdown-table-block th {
+  background: var(--block);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.milkdown .milkdown-table-block th p,
+.milkdown .milkdown-table-block td p {
+  margin-block: 0;
+}
+
+/*
+ * Anything that floats — the block handle's menus, the slash menu, the
+ * selection toolbar, the link tooltip, the table and code-block controls —
+ * is the same object as a Mantine dropdown: panel, one hairline, no shadow.
+ */
+.milkdown .milkdown-slash-menu,
+.milkdown .milkdown-toolbar,
+.milkdown .milkdown-link-preview,
+.milkdown .milkdown-link-edit,
+.milkdown .milkdown-block-handle,
+.milkdown milkdown-code-block .language-picker,
+.milkdown .milkdown-table-tooltip,
+.milkdown .milkdown-table-drag-preview {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.milkdown .milkdown-block-handle {
+  background: transparent;
+  border: none;
+  gap: 0;
+  transition: opacity 120ms ease;
+}
+.milkdown .milkdown-block-handle .operation-item {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: 0 0 28px;
+  width: 28px;
+  height: var(--row);
+  padding: 0;
+  line-height: 0;
+  border-radius: 6px;
+}
+.milkdown .milkdown-block-handle .operation-item > * {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.milkdown .milkdown-block-handle .operation-item svg {
+  display: block;
+}
+/*
+ * The slash menu reads like every other dropdown: section labels, one row
+ * height, the body text size. Its tab strip only repeats the section labels
+ * underneath it, so it is not shown.
+ */
+.milkdown .milkdown-slash-menu {
+  padding: 4px;
+}
+.milkdown .milkdown-slash-menu .tab-group {
+  display: none;
+}
+.milkdown .milkdown-slash-menu .menu-groups {
+  padding: 0;
+  max-height: 340px;
+}
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li {
+  box-sizing: border-box;
+  min-width: 200px;
+  height: var(--row);
+  padding: 0 8px;
+  gap: 8px;
+  border-radius: 6px;
+}
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li > span {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: var(--row);
+  color: var(--text-1);
+}
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li.hover {
+  background: var(--hover);
+}
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li.active {
+  background: var(--tint-purple);
+}
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li svg,
+.milkdown .milkdown-block-handle .operation-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+  fill: var(--text-3);
+}
+.milkdown .milkdown-slash-menu .menu-groups .menu-group h6 {
+  padding: 8px 8px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-transform: none;
+  color: var(--text-3);
+}
+.milkdown .milkdown-slash-menu .menu-groups .menu-group + .menu-group::before {
+  margin: 4px 0;
+  background: var(--line-1);
+}
+/* The selection toolbar: the same 28px icon buttons as the rest of the product. */
+.milkdown .milkdown-toolbar {
+  align-items: center;
+  padding: 2px;
+}
+.milkdown .milkdown-toolbar .toolbar-item {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border-radius: 6px;
+}
+.milkdown .milkdown-toolbar .toolbar-item:hover {
+  background: var(--hover);
+}
+.milkdown .milkdown-toolbar .toolbar-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-2);
+  fill: var(--text-2);
+}
+.milkdown .milkdown-toolbar .toolbar-item.active svg {
+  color: var(--purple);
+  fill: var(--purple);
+}
+.milkdown .milkdown-toolbar .divider {
+  height: 16px;
+  margin: 0 4px;
+  background: var(--line-2);
+}
+
+/* Images are relative paths in the repository; there is nowhere to upload to. */
+.milkdown .uploader,
+.milkdown input[type="file"] {
+  display: none;
+}
+
+/* A passage someone has annotated, found in the text as it stands. */
+.milkdown .md-quoted {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--amber), transparent 40%);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.md-surface {
+  min-height: 60vh;
+}
+/* A body inside a detail is as tall as its text; the sections under it follow at once. */
+.md-inline .md-surface {
+  min-height: 3.5rem;
+}
+
+/*
+ * The free canvas (screens/canvas/free): Excalidraw's own variable names, our
+ * values. Every value is a token, so the one rule serves both themes — it is
+ * written against `.theme--dark` too only to outrank Excalidraw's own dark
+ * table, which would otherwise win on specificity. The islands lose their
+ * drop shadows for the hairline every other floating surface has.
+ */
+.excalidraw,
+.excalidraw.theme--dark {
+  --ui-font: var(--font-sans);
+  --border-radius-lg: 10px;
+
+  --color-primary: var(--purple);
+  --color-primary-darker: var(--purple);
+  --color-primary-darkest: var(--purple);
+  --color-primary-hover: var(--purple);
+  --color-brand-hover: var(--purple);
+  --color-brand-active: var(--purple);
+  --color-primary-light: var(--purple-bg);
+  --color-primary-light-darker: var(--purple-bg);
+  --color-surface-primary-container: var(--purple-bg);
+  --color-on-primary-container: var(--purple);
+  --color-selection: var(--purple);
+  --color-promo: var(--purple);
+  --link-color: var(--purple);
+  --focus-highlight-color: var(--purple-border);
+
+  --island-bg-color: var(--panel);
+  --popup-bg-color: var(--panel);
+  --popup-secondary-bg-color: var(--block);
+  --popup-text-color: var(--text-1);
+  --sidebar-bg-color: var(--panel);
+  --color-surface-lowest: var(--panel);
+  --color-surface-mid: var(--panel-2);
+  --color-surface-low: var(--block);
+  --color-surface-high: var(--hover);
+  --button-hover-bg: var(--hover);
+  --button-active-bg: var(--active);
+  --button-active-border: var(--purple-border);
+  --input-bg-color: var(--panel);
+  --input-hover-bg-color: var(--hover);
+  --input-border-color: var(--line-2);
+  --input-label-color: var(--text-2);
+
+  --color-on-surface: var(--text-1);
+  --text-primary-color: var(--text-1);
+  --icon-fill-color: var(--text-1);
+  --keybinding-color: var(--text-3);
+  --color-border-outline: var(--text-4);
+  --color-border-outline-variant: var(--line-2);
+  --default-border-color: var(--line-1);
+  --dialog-border-color: var(--line-2);
+  --sidebar-border-color: var(--line-2);
+  --avatar-border-color: var(--line-2);
+
+  /* ui-rules-allow V1 — the shadow variables are Excalidraw's; setting them is how they are removed */
+  --shadow-island: none;
+  --modal-shadow: none;
+  --sidebar-shadow: none;
+  --library-dropdown-shadow: none;
+}
+.excalidraw .Island,
+.excalidraw .dropdown-menu .dropdown-menu-container,
+.excalidraw .Modal__content {
+  border: 1px solid var(--line-2);
+}
+
+/* Project canvas uses the shared palette; React Flow supplies geometry only. */
+.align-space .react-flow {
+  --xy-background-color: var(--shell);
+  --xy-background-pattern-color: var(--line-2);
+  --xy-edge-stroke: var(--text-4);
+  --xy-edge-stroke-selected: var(--purple);
+  --xy-connectionline-stroke: var(--purple);
+  --xy-handle-background-color: var(--text-4);
+  --xy-selection-background-color: var(--tint-purple);
+  --xy-selection-border: none;
+  --xy-resize-background-color: var(--text-3);
+  color: var(--text-1);
+}
+.align-space .space-card {
+  transition: background-color 120ms;
+}
+.align-space .space-card:hover {
+  background: linear-gradient(var(--hover), var(--hover)), var(--panel);
+}
+.align-space .space-frame {
+  background: var(--tint-grey);
+}
+.align-space .space-selected,
+.align-space .space-selected:hover {
+  background: linear-gradient(var(--tint-purple), var(--tint-purple)), var(--panel);
+}
+.align-space .space-frame:hover,
+.align-space .space-frame.space-selected {
+  background: var(--tint-grey);
+}
+.align-space .space-card textarea {
+  border: 0;
+  outline: 0;
+}
+.align-space .react-flow__handle {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--line-1);
+  opacity: 0;
+}
+.align-space .space-card:hover .react-flow__handle,
+.align-space .space-selected .react-flow__handle,
+.align-space .react-flow__handle.connectingfrom,
+.align-space .react-flow__handle.connectingto {
+  opacity: 1;
+}
+.align-space .react-flow__resize-control.line {
+  border: 0;
+}
+.align-space .react-flow__resize-control.handle {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+.align-space .react-flow__node:focus-visible,
+.align-space:focus-visible {
+  outline: 0;
+}
+.align-space .react-flow__node:focus-visible .space-card {
+  background: var(--tint-purple);
+}
+.align-space .space-work {
+  cursor: inherit;
+}
+.align-space .space-work:disabled {
+  cursor: default;
+}
+.align-space .react-flow__handle.space-legacy-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+.align-space .react-flow__handle.space-connect-port {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--purple);
+  background: var(--panel);
+  border-color: var(--line-2);
+  z-index: 12;
+}
+.align-space .space-connect-port:hover,
+.align-space .space-connect-port:focus-visible {
+  background: var(--tint-purple);
+  opacity: 1;
+  outline: none;
+}
+.align-space .space-note-editor {
+  --prose-size: 14px;
+  --prose-h1: 22px;
+  --prose-h2: 18px;
+  --prose-h3: 16px;
+  padding-left: 40px;
+}
+.align-space .space-note-editor .md-surface,
+.align-space .space-note-editor .milkdown .ProseMirror {
+  min-height: 80px;
+}
+
+/* A light tile preserves the selected two-colour mark on either application theme. */
+.align-product-mark {
+  padding: 1px;
+  border-radius: 4px;
+  background: var(--brand-surface);
+}
+
+/* A row of a long list: the browser skips layout and paint of rows that are off screen. */
+.row-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--row);
+}

@@ -1,0 +1,16 @@
+{
+  "source": "Align current Workbench with synthetic MockHost example",
+  "uiSourceCommit": "89dc1baa21926b137c2537866a12fdcbef73c38f",
+  "scene": "canvas",
+  "realUserData": false,
+  "files": [
+    {
+      "path": "workbench-preview-zh.png",
+      "sha256": "72a4d914996fc9fa795bf294bfb2578994854448d4a015c4c3d2a6113444b1ab"
+    },
+    {
+      "path": "workbench-preview-en.png",
+      "sha256": "454523991af6b3664045e929878b576453ac976ff966a27d24d2b4adee5c9261"
+    }
+  ]
+}

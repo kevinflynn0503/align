@@ -1,0 +1,125 @@
+appId: com.align.desktop
+productName: Align
+directories:
+  app: out
+  output: release
+  buildResources: build
+files:
+  - "**/*"
+  - package.json
+  - "!node_modules{,/**/*}"
+  - "!align-runtime{,/**/*}"
+  - "!align-runtime-src{,/**/*}"
+  # Excalidraw marks this legacy font server-side-only. Its 1.05 npm payload
+  # omits the referenced Ascender agreement, so the desktop client must not
+  # redistribute it merely because publicDir copied the whole font directory.
+  - "!renderer/excalidraw/fonts/Liberation{,/**/*}"
+# The Host runs as its own process, started with this app's Electron binary in
+# Node mode (32 §4.4), so its bundle has to sit outside the asar where plain
+# Node can read it. `out/main` is copied whole because the entries share a
+# chunk, and the manifest next to them is what makes Node read them as ESM.
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+  - from: out/align-runtime/bin
+    to: align-runtime/bin
+  - from: out/align-runtime/runtime-manifest.json
+    to: align-runtime/runtime-manifest.json
+  - from: out/align-runtime/licenses
+    to: licenses/align-runtime
+  - from: out/main
+    to: host
+  - from: build/host-package.json
+    to: host/package.json
+  - from: out/node_modules
+    to: host/node_modules
+  - from: ../../packages/real-host/src/coordination/prompt/runtime.md
+    to: host/runtime.md
+  - from: ../../packages/real-host/src/coordination/prompt/runtime.en.md
+    to: host/runtime.en.md
+  - from: ../../resources/templates
+    to: host/templates
+  - from: ../../resources/skills
+    to: host/skills
+  # Align's own license header + Apache-2.0 text and the project NOTICE, which
+  # names the Multica-governed and MIT-derived parts of the app.
+  - from: ../../LICENSE
+    to: licenses/Align-LICENSE.txt
+  - from: ../../NOTICE
+    to: licenses/Align-NOTICE.txt
+  # packages/plugin-kernel derives from DeepSeek Harness (MIT).
+  - from: ../../third_party/dsh/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/LICENSE
+    to: licenses/deepseek-harness-LICENSE.txt
+  - from: out/main/third-party-licenses-main.txt
+    to: licenses/third-party-licenses-main.txt
+  - from: out/preload/third-party-licenses-preload.txt
+    to: licenses/third-party-licenses-preload.txt
+  - from: out/renderer/third-party-licenses-renderer.txt
+    to: licenses/third-party-licenses-renderer.txt
+  - from: build/third-party-license-supplement.txt
+    to: licenses/third-party-license-supplement.txt
+  - from: node_modules/electron/dist/LICENSE
+    to: licenses/electron-LICENSE.txt
+  - from: node_modules/electron/dist/LICENSES.chromium.html
+    to: licenses/electron-LICENSES.chromium.html
+  - from: ../../packages/ui/node_modules/@fontsource-variable/lexend/LICENSE
+    to: licenses/font-lexend-OFL.txt
+  - from: ../../packages/ui/node_modules/@fontsource/geist-mono/LICENSE
+    to: licenses/font-geist-mono-OFL.txt
+  - from: node_modules/tailwindcss/LICENSE
+    to: licenses/tailwindcss-LICENSE.txt
+  - from: out/node_modules/esbuild/LICENSE.md
+    to: licenses/esbuild-LICENSE.md
+  - from: build/excalidraw-font-licenses.txt
+    to: licenses/excalidraw-font-licenses.txt
+  - from: build/SIL-OFL-1.1.txt
+    to: licenses/SIL-OFL-1.1.txt
+asar: true
+electronFuses:
+  # Required by the Host process: the app spawns itself with
+  # ELECTRON_RUN_AS_NODE=1 instead of depending on a Node on the user's PATH.
+  runAsNode: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+# Releases and updates come from GitHub Releases of the public repository; the app reads
+# latest-mac.yml there (electron-updater).
+publish:
+  provider: github
+  owner: kevinflynn0503
+  repo: align
+  # A tag build lands as a draft; a maintainer publishes it, which is when apps see it.
+  releaseType: draft
+mac:
+  icon: build/icon.icns
+  # Release builds sign with the Developer ID from CSC_LINK / CSC_KEY_PASSWORD and are notarized
+  # (APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID). Local builds without them fall back to
+  # an ad-hoc seal (ALIGN_ADHOC_SIGN=1 in package:dir), which is not distribution signing.
+  category: public.app-category.developer-tools
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  notarize: true
+  target:
+    # Apple Silicon only for now: the bundled runtime is compiled for the runner's own arch.
+    - target: dmg
+      arch:
+        - arm64
+    # The zip and latest-mac.yml are what in-app updates download.
+    - target: zip
+      arch:
+        - arm64
+dmg:
+  title: Align
+  # No version in the name: the website links releases/latest/download/Align-mac-arm64.dmg.
+  artifactName: "${productName}-mac-${arch}.${ext}"
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+linux:
+  icon: build/icon.png
+  target:
+    - target: AppImage

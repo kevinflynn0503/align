@@ -1,0 +1,50 @@
+{
+  "name": "@align/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop shell for Align: one window, one Host, one IPC bridge.",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "author": {
+    "name": "Align Contributors"
+  },
+  "productName": "Align",
+  "type": "module",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "pnpm --filter @align/contracts build && pnpm --filter @align/plugin-kernel build && pnpm --filter @align/real-host build && node scripts/build-align-runtime.mjs --if-missing && electron-vite dev",
+    "build": "electron-vite build",
+    "icons:generate": "node scripts/generate-icons.mjs --write",
+    "icons:check": "node scripts/generate-icons.mjs --check",
+    "build:package": "pnpm run icons:check && pnpm --filter @align/contracts build && pnpm --filter @align/plugin-kernel build && pnpm --filter @align/real-host build && pnpm --filter @align/cli build && electron-vite build && node scripts/build-align-runtime.mjs && node scripts/package-manifest.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "package:dir": "pnpm run build:package && electron-builder --dir -c.mac.identity=- -c.mac.notarize=false",
+    "package:mac": "pnpm run build:package && electron-builder --mac",
+    "package:win": "pnpm run build:package && electron-builder --win",
+    "e2e": "electron-vite build && node e2e/sidebar.e2e.mjs",
+    "release:mac": "pnpm run build:package && electron-builder --mac --publish always"
+  },
+  "devDependencies": {
+    "@align/cli": "workspace:*",
+    "@align/contracts": "workspace:*",
+    "@align/real-host": "workspace:*",
+    "@align/ui": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "commander": "catalog:",
+    "electron": "catalog:",
+    "electron-builder": "catalog:",
+    "electron-updater": "catalog:",
+    "electron-vite": "catalog:",
+    "esbuild": "0.25.12",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

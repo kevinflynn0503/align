@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "generator": "apps/desktop/scripts/generate-icons.mjs",
+  "source": {
+    "path": "resources/brand/selected/align-mark.png",
+    "sha256": "3ba2048597582621332965b6ee0f76aa5953727ede6eaab44d50fcf359c69df1"
+  },
+  "outputs": {
+    "apps/desktop/build/icon-128.png": {
+      "bytes": 7252,
+      "sha256": "e1d32d0fe21cf284aff7dd2e32aa5435a98c9d40411d4ddb57a747bdc63a9f6a"
+    },
+    "apps/desktop/build/icon-16.png": {
+      "bytes": 1150,
+      "sha256": "14bec767a6eacb749eaa10d44509bc3beca1c4b275dcfd0d18d9653cf2e0db4e"
+    },
+    "apps/desktop/build/icon-256.png": {
+      "bytes": 19579,
+      "sha256": "011914308fa04d4eb0b9beffc5d48b4f751bf589986e35cf8d210a98f1c1c842"
+    },
+    "apps/desktop/build/icon-32.png": {
+      "bytes": 1810,
+      "sha256": "fc266d4dffa73d26c45fb2a3779d1d1f20b5ef30369aa27d08a5153f2f9d4a19"
+    },
+    "apps/desktop/build/icon-48.png": {
+      "bytes": 2505,
+      "sha256": "02686a095ad6fb798ea9aab946acbfb1797e62ac9bb4dabd64e61c9f1c4b101d"
+    },
+    "apps/desktop/build/icon-512.png": {
+      "bytes": 60818,
+      "sha256": "a9724f20bfba68696ebdba15c33eefeb91f3ea1f6a668dc7aba262d160b3b198"
+    },
+    "apps/desktop/build/icon-64.png": {
+      "bytes": 3206,
+      "sha256": "f5d9d688780f2bdd8d61eb04827722a14c4556fb960fd8dd76392c3d7eebb4a0"
+    },
+    "apps/desktop/build/icon.icns": {
+      "bytes": 367748,
+      "sha256": "63b24e52154e09efca3c50a207a9907129d2e2a94686e493eaa8294f53ad11bf"
+    },
+    "apps/desktop/build/icon.ico": {
+      "bytes": 35604,
+      "sha256": "61b0ac598074e42b7295e5ce31f2c6be69b34b02f1540c663f1281e9de2e1060"
+    },
+    "apps/desktop/build/icon.png": {
+      "bytes": 195145,
+      "sha256": "233d96ea7cb8652a248764300d699375d29a8d5008ede79f7aa2e2192e89394e"
+    },
+    "apps/site/public/apple-touch-icon.png": {
+      "bytes": 11603,
+      "sha256": "c6ffa3dd6b9607c576d913b61d4f7dd3a7b8bff181101a8215ecd3808f1b7610"
+    },
+    "apps/site/public/brand/align-mark.png": {
+      "bytes": 109627,
+      "sha256": "f09a1e4cc868487f935aeb4a1477c709c0483537ba663353925a2f93a3a3ebe4"
+    },
+    "apps/site/public/favicon.ico": {
+      "bytes": 5519,
+      "sha256": "ce4f5ff64ace543557746c175d37601c7c93029257bc393859545b4cf48631db"
+    },
+    "apps/site/public/favicon.png": {
+      "bytes": 7252,
+      "sha256": "e1d32d0fe21cf284aff7dd2e32aa5435a98c9d40411d4ddb57a747bdc63a9f6a"
+    },
+    "packages/ui/public/apple-touch-icon.png": {
+      "bytes": 11603,
+      "sha256": "c6ffa3dd6b9607c576d913b61d4f7dd3a7b8bff181101a8215ecd3808f1b7610"
+    },
+    "packages/ui/public/favicon.ico": {
+      "bytes": 5519,
+      "sha256": "ce4f5ff64ace543557746c175d37601c7c93029257bc393859545b4cf48631db"
+    },
+    "packages/ui/public/favicon.png": {
+      "bytes": 7252,
+      "sha256": "e1d32d0fe21cf284aff7dd2e32aa5435a98c9d40411d4ddb57a747bdc63a9f6a"
+    },
+    "packages/ui/src/components/align-mark.png": {
+      "bytes": 31649,
+      "sha256": "108813f72b38ef8b60af66738b1a23b65c122d3b9b50b035423e2631d5c68e37"
+    }
+  }
+}

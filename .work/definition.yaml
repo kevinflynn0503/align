@@ -1,0 +1,274 @@
+name: Align 独立开发
+description: 一个人与 AI 持续完成产品设计、开发、验证和交付。
+types:
+  project:
+    label: 项目
+    role: project
+    states:
+      - active
+      - paused
+      - archived
+    children:
+      - module
+      - feature
+      - issue
+      - design
+      - research
+      - task
+  module:
+    label: 模块
+    role: scope
+    states:
+      - active
+      - paused
+      - archived
+    children:
+      - module
+      - feature
+      - issue
+      - design
+      - research
+      - task
+  feature:
+    label: 需求
+    role: work
+    states: &id001
+      - draft
+      - ready
+      - in_progress
+      - blocked
+      - review
+      - done
+      - canceled
+    children:
+      - feature
+      - task
+      - design
+      - research
+      - issue
+  issue:
+    label: 缺陷
+    role: work
+    states: *id001
+    children:
+      - task
+      - research
+    state_labels:
+      draft: 待排查
+      ready: 待修复
+      in_progress: 修复中
+      blocked: 有阻塞
+      review: 待验证
+      done: 已关闭
+      canceled: 已取消
+  design:
+    label: 设计
+    role: work
+    states: *id001
+    children:
+      - task
+      - research
+  research:
+    label: 调研与实验
+    role: work
+    states: *id001
+    children:
+      - task
+  task:
+    label: 执行任务
+    role: task
+    states: *id001
+    children:
+      - task
+state_labels:
+  active: 持续维护
+  paused: 暂停
+  archived: 已归档
+  draft: 待明确
+  ready: 可开始
+  in_progress: 进行中
+  blocked: 有阻塞
+  review: 待审阅或验收
+  done: 已完成
+  canceled: 已取消
+relations:
+  parent: 单一归属；表示长期范围或工作拆分，禁止循环。
+  affects: 关联受影响的模块或工作，不复制对象。
+  depends_on: 依赖的工作结果，禁止循环。
+  inputs: 本次采用的上下文条目；执行时还要明确其版本。
+  outputs: 实际产生并已登记的成果条目。
+context_kinds:
+  - document
+  - definition
+  - skill
+  - diagram
+  - prototype
+  - component
+  - page
+  - verification
+  - external
+  - feedback
+  - canvas
+context_states:
+  - draft
+  - adopted
+  - reference
+views:
+  structure:
+    label: 产品与架构
+    purpose: 查看项目、长期模块与受影响的工作。
+    source: nodes
+    roles:
+      - project
+      - scope
+  work:
+    label: 事情树
+    purpose: 查看本轮工作拆分、依赖、负责人和结果。
+    source: nodes
+    roles:
+      - work
+      - task
+  context:
+    label: 上下文
+    purpose: 从当前工作打开相关设计、原型、组件与验证依据。
+    source: context
+  workspaces:
+    label: 代码工作区
+    purpose: 查看与工作关联的分支、Agent、改动、预览及验证状态。
+    source: runtime
+  requirements:
+    label: 需求池
+    purpose: 从原始反馈整理的需求候选，按状态筛选并核对采纳范围。
+    source: nodes
+    types:
+      - feature
+  tasks:
+    label: 任务池
+    purpose: 查看实际分配与验收的执行任务，不把所有反馈直接变成任务。
+    source: nodes
+    types:
+      - task
+  bugs:
+    label: 缺陷池
+    purpose: 处理历史与新发现的实际问题，分别记录复现情况、修复进展和验证结果。
+    source: nodes
+    types:
+      - issue
+  feedback:
+    label: 反馈原文
+    purpose: 用来源卡保留原文、原图及其关联工作。
+    source: context
+    kinds:
+      - feedback
+    origins:
+      - key: wechat
+        label: 微信
+        match:
+          - wechat
+      - key: chat
+        label: 对话
+        match:
+          - message
+          - conversation
+          - cursor
+      - key: manual
+        label: 手工录入
+        match:
+          - manual
+      - key: other
+        label: 其它
+    triage_states:
+      - key: unreviewed
+        label: 待核对
+      - key: reviewed
+        label: 已核对
+      - key: needs_clarification
+        label: 待澄清
+tables:
+  requirements:
+    title: 需求
+    columns:
+      - key: title
+        label: 标题
+        type: text
+      - key: status
+        label: 状态
+        type: select
+        options:
+          - draft
+          - ready
+          - in_progress
+          - blocked
+          - review
+          - done
+          - canceled
+        optionLabels:
+          draft: 待明确
+          ready: 可开始
+          in_progress: 进行中
+          blocked: 有阻塞
+          review: 待审阅或验收
+          done: 已完成
+          canceled: 已取消
+      - key: area
+        label: 所属
+        type: area
+      - key: assignee
+        label: 负责人
+        type: text
+      - key: desc
+        label: 描述
+        type: text
+      - key: source
+        label: 来源
+        type: text
+        readOnly: true
+      - key: task
+        label: 关联任务
+        type: task
+        readOnly: true
+      - key: priority
+        label: 优先级
+        type: select
+        options:
+          - 高
+          - 中
+          - 低
+  bugs:
+    title: 缺陷
+    columns:
+      - key: severity
+        label: 严重程度
+        type: select
+        options:
+          - 严重
+          - 一般
+          - 轻微
+      - key: priority
+        label: 优先级
+        type: select
+        options:
+          - 高
+          - 中
+          - 低
+      - key: reproduction
+        label: 复现情况
+        type: select
+        options:
+          - 待复现
+          - 可复现
+          - 偶发
+          - 当前未复现
+      - key: verification
+        label: 验证结果
+        type: select
+        options:
+          - 未验证
+          - 通过
+          - 未通过
+      - key: reporter
+        label: 报告人
+        type: text
+      - key: resolution
+        label: 处理结论
+        type: text

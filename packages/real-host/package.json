@@ -1,0 +1,38 @@
+{
+  "name": "@align/real-host",
+  "version": "0.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@align/contracts": "workspace:*",
+    "@align/plugin-kernel": "workspace:*",
+    "@modelcontextprotocol/sdk": "catalog:",
+    "@mozilla/readability": "catalog:",
+    "esbuild": "0.25.12",
+    "fflate": "catalog:",
+    "linkedom": "catalog:",
+    "pdfjs-dist": "catalog:",
+    "yaml": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

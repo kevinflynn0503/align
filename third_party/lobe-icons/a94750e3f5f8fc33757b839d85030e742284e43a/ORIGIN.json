@@ -1,0 +1,267 @@
+{
+  "name": "Lobe Icons CLI identity slice",
+  "repository": "https://github.com/lobehub/lobe-icons",
+  "revision": "a94750e3f5f8fc33757b839d85030e742284e43a",
+  "retrievedAt": "2026-09-10",
+  "license": "MIT",
+  "licensePath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/LICENSE",
+  "files": [
+    {
+      "upstreamPath": "LICENSE",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/LICENSE",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/LICENSE",
+      "sha256": "add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/opencode.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/opencode.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/opencode.svg",
+      "sha256": "7cfa6e9d6726f7c9fa26c7d9aef0dfec52d20a137380454340f30f12ccbfd302"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/cursor.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/cursor.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/cursor.svg",
+      "sha256": "0cb51bddf264ae108926fd554c063ef40fc1aac3c5c921ddb39ad184e4e5d0ef"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/geminicli.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/geminicli.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/geminicli.svg",
+      "sha256": "bc9b0199cb4c5deee25d6cf49d6e7d60a891171ccbc5520f657d3047b84e5d2e"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/kimi.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/kimi.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/kimi.svg",
+      "sha256": "ed08131b46acf70e6e2144eceb775e74098b58ea65fa21eaee04be7b05cfe63b"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/hermesagent.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/hermesagent.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/hermesagent.svg",
+      "sha256": "02d43c0a91fc2ee41f2684fc39613ff6687de29a4b079665bace5303671dd63b"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/kiro.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/kiro.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/kiro.svg",
+      "sha256": "1e56073e35799b0d7075d5376ca2d99c3d3bbf51a000a1ec3d4b0df7612c91d6"
+    },
+    {
+      "upstreamPath": "src/OpenCode/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/OpenCode/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/OpenCode/index.mdx",
+      "sha256": "c8a963aa56a493df72078c145b9e8d3c296d909ade31c62cfb443cd18f1c458f"
+    },
+    {
+      "upstreamPath": "src/Cursor/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/Cursor/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/Cursor/index.mdx",
+      "sha256": "d3f6d7979c459962eed8a5278d65ef4acf25fb81023c41e6628af352cd142247"
+    },
+    {
+      "upstreamPath": "src/GeminiCLI/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/GeminiCLI/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/GeminiCLI/index.mdx",
+      "sha256": "1d87aef734f8e6451764ff1e6e6e94fa5f492babcf2f7d52a299f69a30364ab6"
+    },
+    {
+      "upstreamPath": "src/Kimi/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/Kimi/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/Kimi/index.mdx",
+      "sha256": "706e2bd38aaabcd463490008143b20777cad46d37c74075ffb1c4d338c8b8905"
+    },
+    {
+      "upstreamPath": "src/HermesAgent/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/HermesAgent/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/HermesAgent/index.mdx",
+      "sha256": "3700f81b3c318016e5586253c23388a78100557e086dc9d53dc34d18967e58ec"
+    },
+    {
+      "upstreamPath": "src/Kiro/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/Kiro/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/Kiro/index.mdx",
+      "sha256": "b8926fd637a9e29a0dc1795d5e963f4c1e9f28db020d9d82289d7556c560ba9a"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/claude.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/claude.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/claude.svg",
+      "sha256": "365a70a7eb3956d9b9a96086058ebe04e1dbd8e291a756ad964e8a283fbd6d38"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/openai.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/openai.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/openai.svg",
+      "sha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186"
+    },
+    {
+      "upstreamPath": "src/Claude/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/Claude/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/Claude/index.mdx",
+      "sha256": "345389ba739d820415d87241f1a65e0e449e5db947283855fe97fb3a4cd61788"
+    },
+    {
+      "upstreamPath": "src/OpenAI/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/OpenAI/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/OpenAI/index.mdx",
+      "sha256": "f9d0c1279ac2aeff4a989fb7ea1a84905b1323d30cd44e2536382e3077a56878"
+    },
+    {
+      "upstreamPath": "packages/static-svg/icons/pi.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/pi.svg",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/packages/static-svg/icons/pi.svg",
+      "sha256": "d82978781b824273c55473822c1f243a6ed34fc6e8c2dbfe1a90dfc66ae43ee8"
+    },
+    {
+      "upstreamPath": "src/Pi/index.mdx",
+      "sourceUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/src/Pi/index.mdx",
+      "localPath": "third_party/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/source/src/Pi/index.mdx",
+      "sha256": "b29a4024dec253be3aa9485199409adf291853e1e919b946a1b3a5ea956e91dc"
+    }
+  ],
+  "identities": [
+    {
+      "runtimeFamily": "claude",
+      "icon": "claude",
+      "referencePath": "src/Claude/index.mdx",
+      "vendorUrl": "https://code.claude.com",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://code.claude.com/docs/en/overview",
+        "assetUrl": "https://code.claude.com/docs/_mintlify/favicons/claude-code/pLsy-mRpNksna2sx/_generated/favicon/favicon-32x32.png",
+        "assetSha256": "612e19a0aac767b96e62c3157ed9c392227baf6c7ab137ede6dfa1380bf52694",
+        "method": "Visual comparison of the rendered source glyph and primary asset. The official Claude Code documentation favicon shows the Claude starburst. Use the Claude parent-product mark it presents, not the uncorroborated dedicated Clawd mascot entry."
+      }
+    },
+    {
+      "runtimeFamily": "codex",
+      "icon": "openai",
+      "referencePath": "src/OpenAI/index.mdx",
+      "vendorUrl": "https://openai.com/codex",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://marketplace.visualstudio.com/items?itemName=openai.chatgpt",
+        "assetUrl": "https://openai.gallerycdn.vsassets.io/extensions/openai/chatgpt/26.5903.71938/1789019549997/Microsoft.VisualStudio.Services.Icons.Default",
+        "assetSha256": "2ce1c57dd3b312417106a487815ab1235bddce17e1fa9b32a2f048bd71ee25d3",
+        "method": "Visual comparison of the rendered source glyph and primary asset. The current OpenAI-published Codex extension (26.5903.71938) uses the OpenAI knot. The six-loop knot matches this source. The older Lobe Codex blossom/terminal entry is not shipped."
+      }
+    },
+    {
+      "runtimeFamily": "opencode",
+      "icon": "opencode",
+      "referencePath": "src/OpenCode/index.mdx",
+      "vendorUrl": "https://opencode.ai",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://opencode.ai/brand",
+        "assetUrl": "https://raw.githubusercontent.com/anomalyco/opencode/859106eb17d5b840475f5e4b78e64c9622f8750e/packages/console/app/src/asset/brand/opencode-logo-light.svg",
+        "assetSha256": "b47a4fecc77599382e238868e74064bbe92307b0e253a32f0b1a026517a2d2a6",
+        "method": "Visual comparison of the rendered source glyph and primary asset. Compared the official OpenCode standalone logo from its pinned repository: matching tall rectangular O and rectangular counter. The source is the monochrome outline variant; its one-colour form omits the inner grey panel.",
+        "pageSha256": "7cb1ac3527ee9c835d039e5c2f78a4e92ff475d9287ae602adaeda3363aee5d3"
+      }
+    },
+    {
+      "runtimeFamily": "cursor",
+      "icon": "cursor",
+      "referencePath": "src/Cursor/index.mdx",
+      "vendorUrl": "https://cursor.com",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://cursor.com/brand",
+        "assetUrl": "https://ptht05hbb1ssoooe.public.blob.vercel-storage.com/assets/brand/brand-logo-1.svg",
+        "assetSha256": "96a85d392e510adfb27f1f3cf64edf0d0271a59e13afd68a103247010a0891c6",
+        "method": "Visual comparison of the rendered source glyph and primary asset. Compared the 2D cube in the official Cursor brand lockup: matching hexagonal silhouette and triangular diagonal cutouts. Use the monochrome cube entry without the wordmark.",
+        "pageSha256": "2d5e8aeffeace0015504aed515e29204b60baa5beb2a17f76e9071fc2f8315f1"
+      }
+    },
+    {
+      "runtimeFamily": "gemini",
+      "icon": "geminicli",
+      "referencePath": "src/GeminiCLI/index.mdx",
+      "vendorUrl": "https://geminicli.com",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://geminicli.com",
+        "assetUrl": "https://geminicli.com/icon.png",
+        "assetSha256": "351e9f5b1bf863d738cd7be4ed040a625a1419450ae7fc490143e4042b7c2438",
+        "method": "Visual comparison of the rendered source glyph and primary asset. Compared the official Gemini CLI favicon: matching rounded terminal border and asymmetric > glyph. Use the monochrome version of that CLI icon.",
+        "pageSha256": "b63582b8e209908af998b308910ffd232be1f438ef331f3ffe4aa1e48b6908da"
+      }
+    },
+    {
+      "runtimeFamily": "kimi",
+      "icon": "kimi",
+      "referencePath": "src/Kimi/index.mdx",
+      "vendorUrl": "https://kimi.moonshot.cn",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://github.com/MoonshotAI/kimi-cli",
+        "assetUrl": "https://raw.githubusercontent.com/MoonshotAI/kimi-cli/86f136422a0aae6b217ea49e7ea1d2e8a1defcd2/web/public/logo.png",
+        "assetSha256": "dbd00e2ad61ea8832ef0b024662a4a8a5d1b66f0599d5d42e1c9688b9d4cfdf6",
+        "method": "Visual comparison of the rendered source glyph and primary asset. Compared the official Kimi CLI web/public/logo.png: the K and separate top-right dot identify the same Kimi product mark; use the monochrome Kimi mark without the application tile."
+      }
+    },
+    {
+      "runtimeFamily": "hermes",
+      "icon": "hermesagent",
+      "referencePath": "src/HermesAgent/index.mdx",
+      "vendorUrl": "https://hermes-agent.nousresearch.com",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://github.com/NousResearch/hermes-agent",
+        "assetUrl": "https://raw.githubusercontent.com/NousResearch/hermes-agent/8068c09432d3e7a23d30aa5f4f7d5a17783f8668/website/static/img/logo.png",
+        "assetSha256": "2eaff911b9da9b1f1fcc81adb02f4992bb9ea6b781f4dd048cd79349927ddb7a",
+        "method": "Visual comparison of the rendered source glyph and primary asset. Compared official website/static/img/logo.png and apps/desktop/assets/icon.png at the pinned NousResearch revision: matching portrait, headband, hair silhouette and collar. The Lobe entry is the same portrait without the application tile.",
+        "additionalAsset": {
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/8068c09432d3e7a23d30aa5f4f7d5a17783f8668/apps/desktop/assets/icon.png",
+          "sha256": "d60d164e24fdcf6532133b8ea43c77a201e4b9e9dbc396187b58d51d8590ef52"
+        }
+      }
+    },
+    {
+      "runtimeFamily": "kiro",
+      "icon": "kiro",
+      "referencePath": "src/Kiro/index.mdx",
+      "vendorUrl": "https://kiro.dev",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://kiro.dev",
+        "assetUrl": "https://kiro.dev/icon.svg?fe599162bb293ea0",
+        "assetSha256": "774cbc1c7ecec8c935a6091595583d7a92fc8289d6f1db3f071c0f50c61c369f",
+        "method": "Visual comparison of the rendered source glyph and primary asset. Compared the official Kiro favicon SVG: matching ghost silhouette, scalloped base and two oval eye cutouts. Use the monochrome shape without its purple tile.",
+        "pageSha256": "d2d91b8320770eaa68e252eb2d3ac81c7fd3b1b8610ca82d61e638a6ca287437"
+      }
+    },
+    {
+      "runtimeFamily": "pi",
+      "icon": "pi",
+      "referencePath": "src/Pi/index.mdx",
+      "vendorUrl": "https://pi.dev",
+      "officialCrossCheck": {
+        "checkedAt": "2026-09-10",
+        "pageUrl": "https://pi.dev/press-kit",
+        "assetUrl": "https://pi.dev/logo-auto.svg",
+        "assetSha256": "03d509c104b9570063fa268fd3235ed7e0e41dafd93124ca94cae3726f58f117",
+        "method": "Compare SVG path geometry with the primary logo linked from the official Pi coding-agent press kit. The P with square counter and separate lower-right vertical bar have the same geometry at a normalized scale. This is Pi coding agent, not an unrelated similarly named product."
+      }
+    }
+  ],
+  "derivedFiles": [
+    {
+      "path": "packages/ui/src/components/cli-mark-paths.ts",
+      "changes": [
+        "Extract each SVG path d and clip-rule into a typed local registry; geometry remains unchanged.",
+        "Use the original common 0 0 24 24 viewBox, currentColor fill and evenodd fill-rule in CliMark.",
+        "Replace fixed em dimensions and inline SVG style with consumer dimensions and shrink-0.",
+        "Use the runtime identity as the accessible image name in place of the source title.",
+        "Replace the historical Codex and uncorroborated Claude Code entries with the OpenAI knot and Claude starburst used by the current official product surfaces. GitHub Copilot is sourced separately from GitHub-owned Octicons."
+      ],
+      "sha256": "eb8538c633ea39b15d97e1a865dca89aa8d3a11d8bc03351f47b6280138cd67a"
+    }
+  ],
+  "verification": "Each shipped glyph was rendered and visually cross-checked against the primary asset recorded with its URL, inspection date and SHA-256. Codex and Claude use the marks shown on their current official distribution/docs. Source provenance and license do not imply trademark ownership or vendor endorsement.",
+  "releaseAttribution": "The complete MIT notice is retained in the generated module as a license comment and copied to packages/ui/public/third-party/lobe-icons-LICENSE.txt for the renderer distribution.",
+  "sourceType": "Community-distributed monochrome icon collection; official identity checks are recorded separately per product."
+}

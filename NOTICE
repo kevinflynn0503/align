@@ -1,0 +1,92 @@
+Align
+Copyright 2026 Align Contributors
+
+This product includes software developed by the Align contributors. Original
+Align code is licensed under the Apache License, Version 2.0; see LICENSE.
+
+Align is NOT licensed under Apache-2.0 alone. The components listed below keep
+their own licenses, and those licenses travel with any copy or derivative.
+
+------------------------------------------------------------------------------
+Multica
+------------------------------------------------------------------------------
+
+Align is built in part on Multica (https://github.com/multica-ai/multica).
+
+Multica
+Copyright 2025-2026 Index Labs (Hong Kong) Limited
+
+This product includes software developed at Index Labs (Hong Kong) Limited
+for Multica (https://github.com/multica-ai/multica).
+
+Multica is distributed under the Multica License, which incorporates the
+complete text of the Apache License, Version 2.0 together with additional
+conditions covering hosted or embedded commercial use, branding and
+copyright information displayed by a Multica user interface, and
+attribution for non-interface use. See the LICENSE file for the full text.
+
+The complete Multica License, its NOTICE and per-file checksums of the
+unmodified upstream source are in:
+
+  third_party/multica/49aeaac259a17c95465cab7f9924a63d52951a42/
+
+Align modifies Multica only at build time: the patches in
+third_party/multica/patches/ and a mechanical rename of product-name strings,
+both recorded in third_party/multica/PATCHES.md. Every modified file carries a
+notice saying so.
+
+Material governed by the Multica License in this repository:
+
+  - third_party/multica/49aeaac259a17c95465cab7f9924a63d52951a42/ (the server
+    Go module without ee/, unmodified) and third_party/multica/patches/;
+    together built as the `align-runtime` binary that Align runs, with
+    Multica's LICENSE, NOTICE, ORIGIN.json and PATCHES.md shipped under
+    licenses/align-runtime/
+  - The source files under packages/contracts/, packages/real-host/ and
+    packages/ui/ whose headers say they are derived from, adapted from or
+    composed after Multica commit 00e24a8eded8d79809d877325dcaaa2e4a3aebb7.
+    These files are under the Multica License, not Apache-2.0 alone. The
+    list and upstream commit are recorded in
+    third_party/multica/DERIVED.md.
+
+The Multica License restricts, among other things, offering Multica (in whole
+or substantial part) as a hosted service to third parties, and embedding it in
+a product that is sold, licensed or otherwise commercially distributed, unless
+a commercial license is obtained from Index Labs (Hong Kong) Limited. Read the
+complete license before redistributing Align or building on it.
+
+------------------------------------------------------------------------------
+DeepSeek Harness (MIT)
+------------------------------------------------------------------------------
+
+packages/plugin-kernel/ contains code derived from DeepSeek Harness
+(https://github.com/deepseek-ai/deepseek-harness), commit
+da0d9842537f4ce472691d53ad9467eaa5a0b0a8.
+
+Copyright (c) 2026 DeepSeek. Licensed under the MIT License; the full text,
+checksums and derivation record are in
+third_party/dsh/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.
+
+------------------------------------------------------------------------------
+Product marks (MIT)
+------------------------------------------------------------------------------
+
+CLI product glyphs come from Lobe Icons (Copyright (c) 2023 LobeHub, MIT) and
+GitHub Octicons (Copyright (c) 2026 GitHub Inc., MIT). Licenses and origin
+records: third_party/lobe-icons/ and third_party/octicons/.
+
+Product names and logos of third-party CLIs (Claude Code, Codex, Cursor,
+GitHub Copilot, Kimi, Kiro, OpenCode, Hermes and others) are
+trademarks of their respective owners. They are shown only to identify the
+CLI a user has installed; no endorsement is implied.
+
+------------------------------------------------------------------------------
+Other dependencies
+------------------------------------------------------------------------------
+
+npm and Go dependencies are declared in package.json files, pnpm-lock.yaml
+and the Multica server/go.mod / go.sum, and keep their own licenses. The
+desktop package ships their license texts under Resources/licenses/.
+Fonts: Lexend and Geist / Geist Mono (SIL Open Font License 1.1). Excalidraw
+fonts redistributed with packages/ui/public/excalidraw/fonts are recorded in
+third_party/README.md.

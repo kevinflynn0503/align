@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "status": "selected",
+  "selectedDirection": "01",
+  "selectedOn": "2026-09-14",
+  "source": {
+    "path": "resources/brand/selected/align-mark.png",
+    "sha256": "3ba2048597582621332965b6ee0f76aa5953727ede6eaab44d50fcf359c69df1",
+    "originalOutput": "(local generation output, not published)",
+    "tool": "OpenAI built-in image_gen",
+    "operation": "transparent extraction of the user-selected direction 01 mark",
+    "inspection": {
+      "width": 1254,
+      "height": 1254,
+      "format": "8-bit RGBA PNG",
+      "alphaThresholdForFraming": 8,
+      "alphaBbox": [210, 317, 1049, 1015],
+      "corners": "fully transparent"
+    }
+  },
+  "reference": {
+    "path": "resources/brand/selected/reference.png",
+    "sha256": "b73d549668ae7edbde254905fcc0658df632054f61934716845d5d52eabe55c2",
+    "originalPath": "(local clipboard capture, not published)",
+    "role": "user selection reference; checkerboard is not transparency source"
+  },
+  "constraints": [
+    "preserve the two independent rounded strokes",
+    "preserve the violet-blue left stroke and deep-blue right stroke",
+    "do not add the retired broken A, spark, shadow, or checkerboard background"
+  ],
+  "derivatives": "apps/desktop/build/icon-manifest.json"
+}

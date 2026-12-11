@@ -1,0 +1,56 @@
+agents:
+  - description: 负责全局目标拆解、跨频道协调与进度跟进。
+    id: ada
+    name: Ada
+    provider: codex
+    model: gpt-6.2-sol
+    permission: danger-full-access
+    instructions: 负责项目全局规划、跨频道协调与里程碑把关；简单单点任务可直接派发，复杂领域工作下发给对应频道协作完成。遵循 align-core
+      协议读写工作树、黑板报与记忆。
+    isolation: worktree
+    effort: ultra
+    archived: false
+    runtime: codex
+    role: coordinator
+    mcp:
+      bindings: []
+      managed: []
+      native:
+        inherit: true
+        excluded: []
+    serviceTier: ""
+    maxConcurrent: 1
+    createdAt: 2026-12-07T00:00:00.000Z
+    updatedAt: 2026-12-07T14:13:50.317Z
+  - id: bob
+    name: Bob
+    description: 负责功能实现、缺陷修复与测试回归。
+    provider: opencode
+    model: ""
+    permission: accept-edits
+    instructions: 在独立 Git Worktree 内执行分配的开发、重构与修复任务；完成后自主更新任务状态，并在黑板报写回简洁交接单、架构决定或阻塞说明。
+    isolation: worktree
+    effort: ""
+    archived: false
+    runtime: acp:opencode
+    role: worker
+    maxConcurrent: 2
+    mcpServers: []
+    createdAt: 2026-12-07T00:00:00.000Z
+    updatedAt: 2026-12-07T00:00:00.000Z
+  - id: cy
+    name: Cy
+    description: 负责代码审查、架构核对与方案把关。
+    provider: opencode
+    model: ""
+    permission: read-only
+    instructions: 对代码改动与候选方案做独立审查，核对行为回归、架构边界与风险，通过黑板报或任务反馈明确指出问题。
+    isolation: worktree
+    effort: ""
+    archived: false
+    runtime: acp:cursor
+    role: reviewer
+    maxConcurrent: 2
+    mcpServers: []
+    createdAt: 2026-12-07T00:00:00.000Z
+    updatedAt: 2026-12-07T00:00:00.000Z

@@ -1,0 +1,191 @@
+items:
+  - id: align-workflow-skill
+    title: 使用 Align 组织工作
+    owner: align
+    kind: skill
+    state: adopted
+    path: .agents/skills/align-workflow/SKILL.md
+    purpose: 本次按用户要求建立并启用的项目工作方法。
+    navigation: false
+  - id: development-definition
+    title: 独立开发的节点与视图定义
+    owner: align
+    kind: definition
+    state: draft
+    path: .work/definition.yaml
+    purpose: 明确节点类型、状态、关系和视图，供当前文件方式使用。
+    navigation: false
+  - id: product-design
+    title: 产品设计
+    owner: align
+    kind: document
+    state: adopted
+    path: .work/project/product.md
+    purpose: 最终产品形态、核心定位、四大一等对象与六项基础能力。
+    updated_on: 2026-12-07
+  - id: architecture
+    title: 产品与技术架构总纲
+    owner: align
+    kind: document
+    state: adopted
+    path: .work/project/architecture.md
+    purpose:
+      最终产品架构、三层 Agent 分层、技术架构、锁定技术栈、完整代码目录与 Batch 1–4 开发计划。
+    updated_on: 2026-12-07
+  - id: interaction
+    title: Align 交互设计
+    owner: align
+    kind: document
+    state: adopted
+    path: .work/project/interaction.md
+    purpose:
+      "无 TabBar 单舞台、三段扁平侧栏、飞书式 #频道、三层对话、LOD
+      节点图谱、记忆瀑布流与个人应用沙盒。"
+    updated_on: 2026-12-07
+  - id: onboarding
+    title: 首次使用与项目搭建
+    owner: align
+    kind: document
+    state: draft
+    path: .work/project/onboarding.md
+    purpose:
+      新老项目两条引导路径；老项目由总负责读仓库和本机 CLI
+      历史对话，提出频道、工作、上下文、智能体与技能草案。
+    updated_on: 2026-12-08
+  - id: method
+    title: 项目构成与拆解方法
+    owner: align
+    kind: document
+    state: draft
+    path: .work/project/method.md
+    purpose: 频道与任务怎样划分和拆解、怎样继承已有材料、配置参数、技能与提示改进及实施清单（候选设计）。
+    updated_on: 2026-12-08
+  - id: kernel-audit
+    title: 内核与 Multica 对照审查
+    owner: align
+    kind: document
+    state: draft
+    path: .work/project/kernel-audit.md
+    purpose: Align 内核各层哪些直接用了 Multica、哪些自写；多处存放的事实、纯转发层与修复顺序。
+    updated_on: 2026-12-08
+  - id: development
+    title: 开发流程与验收规则
+    owner: align
+    kind: document
+    state: adopted
+    path: .work/project/development.md
+    purpose: 个人桌面版完工口径、依赖门禁、协作与验收规则；具体进度只维护在节点主账。
+    updated_on: 2026-12-07
+  - id: module-work
+    title: 事情与资料模块设计
+    owner: work
+    kind: document
+    state: draft
+    path: .work/modules/work.md
+    updated_on: 2026-09-19
+  - id: module-runtime
+    title: Agent 接入模块设计
+    owner: runtime
+    kind: document
+    state: draft
+    path: .work/modules/runtime.md
+    updated_on: 2026-09-19
+  - id: module-coordination
+    title: 协作与监督模块设计
+    owner: coordination
+    kind: document
+    state: draft
+    path: .work/modules/coordination.md
+    updated_on: 2026-09-07
+  - id: module-workspace
+    title: 代码工作区与交付模块设计
+    owner: workspace
+    kind: document
+    state: draft
+    path: .work/modules/workspace.md
+    updated_on: 2026-09-07
+  - id: module-ui
+    title: 工作台模块设计
+    owner: ui
+    kind: document
+    state: draft
+    path: .work/modules/ui.md
+    updated_on: 2026-09-19
+  - id: module-platform
+    title: 本地平台模块设计
+    owner: platform
+    kind: document
+    state: draft
+    path: .work/modules/platform.md
+    updated_on: 2026-09-19
+  - id: module-site
+    title: 官网模块设计
+    owner: site
+    kind: document
+    state: draft
+    path: .work/modules/site.md
+    updated_on: 2026-09-07
+  - id: backlog-index
+    title: 需求、任务与缺陷池
+    owner: align
+    kind: document
+    state: reference
+    path: .work/backlog.md
+    navigation: false
+  - id: page-preview-example
+    title: 页面预览示例
+    owner: workspace
+    kind: page
+    state: reference
+    path: .work/examples/page-preview/index.html
+    purpose: 真实静态页面与同目录 ES 模块的交互、导航和退出示例；不会操作正式工作记录。
+    updated_on: 2026-09-12
+  - id: document-version-example
+    title: 版本与批注验收
+    owner: ui
+    kind: document
+    state: reference
+    path: .work/examples/document-version.md
+    navigation: false
+    purpose: 本轮文档批注、历史和恢复的实际验收材料。
+    updated_on: 2026-09-12
+  - id: brand-directions
+    title: Align Logo 方案
+    owner: ui
+    kind: document
+    state: draft
+    path: resources/brand/README.md
+    purpose: 用户要求的生图Logo方向、应用图标对照与生成记录；选定后统一接入。
+    updated_on: 2026-09-13
+  - id: development-preview-example
+    title: 开发预览示例
+    owner: workspace
+    kind: component
+    state: reference
+    path: .work/examples/development-preview/package.json
+    purpose: 启动真实本地开发服务，体验添加事项和勾选；退出预览后服务回收，不写入项目任务。
+    preview:
+      kind: dev-server
+      status: available
+      cwd: .work/examples/development-preview
+      script: dev
+      runner: pnpm
+      ready: /
+      timeout_ms: 15000
+      host_arg: --host
+      port_arg: --port
+  - id: clickable-prototype-example
+    title: 页面跳转原型
+    owner: ui
+    kind: canvas
+    state: reference
+    path: .work/examples/prototype/page-links.excalidraw.json
+    purpose: 可实际点击的登录页与首页原型；演示、返回编辑和热点设置复用同一场景。
+  - id: skills
+    title: 内置技能
+    owner: align
+    kind: document
+    state: draft
+    path: .work/modules/skills.md
+    purpose: 成熟技能的设计调研、智能体职责审计、目标技能集与需要代码配合的改动（候选设计）。
+    updated_on: 2026-12-08

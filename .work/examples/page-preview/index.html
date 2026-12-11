@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>页面预览示例</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">可运行的页面 · 交互示例</p>
+      <h1>发布前，再确认一次。</h1>
+      <p class="intro">勾选清单、修改标题，或打开详情页。这里的交互只保留在当前预览中。</p>
+      <section class="surface">
+        <label class="field" for="name">这次准备发布什么</label>
+        <input id="name" value="我的第一个版本" maxlength="80" />
+        <div class="progress">
+          <span id="project-name">我的第一个版本</span><output id="progress">0 / 3</output>
+        </div>
+        <progress max="3" value="0" aria-label="清单完成数量"></progress>
+        <label class="check"><input type="checkbox" /><span>走完主要使用流程</span></label>
+        <label class="check"><input type="checkbox" /><span>检查说明与实际行为一致</span></label>
+        <label class="check"><input type="checkbox" /><span>保存本次验证记录</span></label>
+        <div class="actions">
+          <a class="primary" href="details.html">打开详情页 <span aria-hidden="true">→</span></a
+          ><button type="button" id="reset">重新开始</button>
+        </div>
+        <p id="notice" role="status">选择一项，看看页面如何响应。</p>
+      </section>
+      <p class="footnote">这是独立 HTML 页面，不会更改 Align 的工作记录。</p>
+    </main>
+  </body>
+</html>

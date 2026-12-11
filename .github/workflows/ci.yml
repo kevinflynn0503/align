@@ -1,0 +1,76 @@
+name: CI
+
+# macOS is the only runner: the desktop build step runs electron-vite against a
+# real Electron, and the three provider CLIs the product drives are developed
+# and dogfooded on macOS.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      # pnpm must exist before setup-node so the store cache can be keyed.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.17.0
+          run_install: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.18.0
+          # Caches the pnpm content-addressable store, keyed on pnpm-lock.yaml.
+          cache: pnpm
+
+      # engineStrict fails this step on any Node other than 24.18.x, which is
+      # the contract the pinned node-version above satisfies.
+      - run: pnpm install --frozen-lockfile
+
+      # Real provider CLIs (codex, claude, opencode) are never run here: on a
+      # runner they would fail for want of credentials or spend real tokens.
+      - run: pnpm verify
+
+      # `pnpm verify` tests before it builds, so the desktop suites that need
+      # `out/` (smoke.test.ts boots the built Electron app; host-process.test.ts
+      # starts the built align-host) skip during verify. Build the app, then
+      # run those suites against the built output (33 §7 F-B).
+      - run: pnpm --filter @align/desktop build
+      - run: pnpm --filter @align/desktop test
+
+  e2e:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.17.0
+          run_install: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.18.0
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: packages/ui/playwright-report
+          if-no-files-found: ignore

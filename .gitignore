@@ -1,0 +1,91 @@
+.DS_Store
+.idea/
+.vscode/
+
+node_modules/
+.pnpm-store/
+.turbo/
+dist/
+dist-packaged/
+out/
+/build/
+release/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+artifacts/
+apps/desktop/build/generated/
+
+target/
+*.pdb
+
+.env
+.env.*
+!.env.example
+
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Runtime data directories at the repository root only; `packages/*/src/runtime`
+# is source (docs/product/32 §14).
+/.data/
+/logs/
+/runs/
+/backups/
+/runtime/
+
+*.dmg
+*.pkg
+*.exe
+*.msi
+*.AppImage
+*.deb
+*.rpm
+*.blockmap
+.align-worktrees
+
+# Local worktrees, agent task notes, local Kiro settings, scratch files and Python caches.
+.worktrees/
+.agents/tasks/
+.kiro/settings/
+/panda-bicycle.html
+/tu/
+**/__pycache__/
+
+# Local agent / editor tooling state (per developer, never published).
+/.claude/
+.cursor/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# Private keys and signing material.
+*.pem
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
+
+# Local project runtime data under `.work/` (conversations, feedback, versions, results,
+# notes, assets, understanding, annotations) and the local-only archive. `.work/` keeps
+# the project definition, nodes, context, modules, project docs, canvas and examples.
+/.archive/
+/.work/feedback/
+/.work/feedback-proposal-generations/
+/.work/conversations/
+/.work/versions/
+/.work/results/
+/.work/notes/
+/.work/assets/
+/.work/understanding/
+/.work/annotations.yaml
+/.work/conclusions.yaml
+/.work/space.json

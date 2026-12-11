@@ -1,0 +1,57 @@
+diff --git a/server/cmd/multica/cmd_daemon.go b/server/cmd/multica/cmd_daemon.go
+index 654b4e6..ca288d2 100644
+--- a/server/cmd/multica/cmd_daemon.go
++++ b/server/cmd/multica/cmd_daemon.go
+@@ -1,3 +1,5 @@
++// Modified by Align: see third_party/multica/PATCHES.md.
++
+ package main
+ 
+ import (
+@@ -2518,6 +2520,10 @@ func countDiskUsageTaskDirs(root string) int {
+ }
+ 
+ func profilesRootDir() (string, error) {
++	// Align: follow the same root as cli.ProfileDir (ALIGN_RUNTIME_HOME).
++	if root, err := cli.ProfileDir(""); err == nil && strings.TrimSpace(os.Getenv(cli.RuntimeHomeEnv)) != "" {
++		return filepath.Join(root, "profiles"), nil
++	}
+ 	home, err := os.UserHomeDir()
+ 	if err != nil {
+ 		return "", err
+diff --git a/server/internal/cli/config.go b/server/internal/cli/config.go
+index 81f7811..8bb7e20 100644
+--- a/server/internal/cli/config.go
++++ b/server/internal/cli/config.go
+@@ -1,3 +1,5 @@
++// Modified by Align: see third_party/multica/PATCHES.md.
++
+ package cli
+ 
+ import (
+@@ -17,6 +19,9 @@ const (
+ 	// phase-one hardening keeps the real HOME/XDG environment available to
+ 	// provider tooling while preventing implicit Owner-profile discovery.
+ 	TaskConfigRootEnv = "MULTICA_TASK_CONFIG_ROOT"
++
++	// RuntimeHomeEnv (Align) replaces the home-directory config root.
++	RuntimeHomeEnv = "ALIGN_RUNTIME_HOME"
+ )
+ 
+ // CLIConfig holds persistent CLI settings.
+@@ -300,6 +305,15 @@ func multicaConfigRoot() (root string, taskLocal bool, err error) {
+ 		}
+ 		return root, true, nil
+ 	}
++	// Align: ALIGN_RUNTIME_HOME roots the daemon's profiles, config, pid and
++	// logs in a directory the embedding application owns instead of ~/.multica.
++	if rawRoot := strings.TrimSpace(os.Getenv(RuntimeHomeEnv)); rawRoot != "" {
++		root := filepath.Clean(rawRoot)
++		if !filepath.IsAbs(root) {
++			return "", false, fmt.Errorf("%s must be an absolute path", RuntimeHomeEnv)
++		}
++		return root, true, nil
++	}
+ 	home, err := os.UserHomeDir()
+ 	if err != nil {
+ 		return "", false, err

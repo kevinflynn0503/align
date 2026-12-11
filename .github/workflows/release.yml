@@ -1,0 +1,55 @@
+name: Release
+
+# Pushing a tag such as `v0.1.0` builds the signed, notarized macOS app (Apple Silicon) and
+# uploads the DMG, the ZIP and latest-mac.yml to a DRAFT GitHub release of the tag. A maintainer
+# reviews the draft and publishes it; from then on the website's download buttons and the
+# in-app updater see it. The version is apps/desktop/package.json's and must match the tag.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.17.0
+          run_install: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.18.0
+          cache: pnpm
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: third_party/multica/49aeaac259a17c95465cab7f9924a63d52951a42/server/go.mod
+          cache-dependency-path: third_party/multica/49aeaac259a17c95465cab7f9924a63d52951a42/server/go.sum
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version="$(node -p "require('./apps/desktop/package.json').version")"
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v${version}"; exit 1; }
+
+      # Signing (Developer ID .p12 as base64 + its password) and notarization (Apple ID with an
+      # app-specific password, team id) come from repository secrets.
+      - run: pnpm --filter @align/desktop release:mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CSC_LINK: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

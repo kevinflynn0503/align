@@ -1,0 +1,40 @@
+{
+  "name": "GitHub Copilot mark from Octicons",
+  "repository": "https://github.com/primer/octicons",
+  "revision": "9dc9906e43e131f4b5a65817d2432fa587055003",
+  "retrievedAt": "2026-09-10",
+  "license": "MIT",
+  "licensePath": "third_party/octicons/9dc9906e43e131f4b5a65817d2432fa587055003/LICENSE",
+  "sourceType": "GitHub-owned primary icon source",
+  "files": [
+    {
+      "upstreamPath": "LICENSE",
+      "sourceUrl": "https://raw.githubusercontent.com/primer/octicons/9dc9906e43e131f4b5a65817d2432fa587055003/LICENSE",
+      "localPath": "third_party/octicons/9dc9906e43e131f4b5a65817d2432fa587055003/LICENSE",
+      "sha256": "da259c8bd0de62713ccdcf88910aebca810644f98c2c912bad814fc79ea778df"
+    },
+    {
+      "upstreamPath": "icons/copilot-24.svg",
+      "sourceUrl": "https://raw.githubusercontent.com/primer/octicons/9dc9906e43e131f4b5a65817d2432fa587055003/icons/copilot-24.svg",
+      "localPath": "third_party/octicons/9dc9906e43e131f4b5a65817d2432fa587055003/source/icons/copilot-24.svg",
+      "sha256": "eeafb3c2f333e04ccf7d031ae215f7adafaed4c6352556b0bf79496e048bcdd7"
+    }
+  ],
+  "derivedFiles": [
+    {
+      "path": "packages/ui/src/components/cli-mark-paths.ts",
+      "changes": [
+        "Extract the copilot-24 SVG path attributes without changing their geometry.",
+        "Retain the source nonzero fill rule on each path; the shared renderer supplies dimensions and currentColor.",
+        "Add an accessible name from the actual runtime identity."
+      ],
+      "sha256": "eb8538c633ea39b15d97e1a865dca89aa8d3a11d8bc03351f47b6280138cd67a"
+    }
+  ],
+  "officialCrossCheck": {
+    "checkedAt": "2026-09-10",
+    "pageUrl": "https://github.com/features/copilot",
+    "method": "Read the official product page and its octicon-copilot SVG; use GitHub-owned Octicons copilot-24 from a pinned revision for the product mark."
+  },
+  "releaseAttribution": "Full MIT notice retained in the generated module and packages/ui/public/third-party/octicons-LICENSE.txt."
+}

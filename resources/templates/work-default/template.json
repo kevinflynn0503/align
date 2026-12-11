@@ -1,0 +1,5 @@
+{
+  "id": "work-default",
+  "version": "1",
+  "collections": [{ "id": "feedback", "title": "反馈原文", "kind": "feedback" }]
+}

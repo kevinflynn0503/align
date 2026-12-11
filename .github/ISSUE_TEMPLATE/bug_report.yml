@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in Align does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not report security vulnerabilities here — see SECURITY.md.
+        Remove tokens, private paths and project content from logs before pasting.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Align version or commit
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and architecture
+      placeholder: macOS 15.5, Apple Silicon
+  - type: input
+    id: cli
+    attributes:
+      label: Agent CLI and version involved (if any)
+      placeholder: claude 2.1.x / codex 0.15x / opencode 1.x
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      render: text
