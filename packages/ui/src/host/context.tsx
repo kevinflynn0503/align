@@ -1,5 +1,10 @@
 import type { Collection, Host, Project } from "@align/contracts";
-import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import { HostConnectionBridge } from "./connection.js";
 
@@ -119,7 +124,14 @@ export function HostProvider({ host, children }: { host: Host; children: ReactNo
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false },
+          // "online" is only switched off to hold reads during a project switch (switchProject);
+          // coming back must not refetch what is on screen.
+          queries: {
+            staleTime: Infinity,
+            retry: false,
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: false,
+          },
         },
       }),
     [],
@@ -146,22 +158,34 @@ export function HostProvider({ host, children }: { host: Host; children: ReactNo
         try {
           // Requests for the project being left stop here; what they would have answered is
           // never read as the next project's.
+          // From here until the page shows the new project, the Host may already be on it while
+          // the page still shows the old one: every read but the new project's preload is held
+          // (React Query pauses fetches while "offline").
+          onlineManager.setOnline(false);
           await client.cancelQueries();
           const opened = await open();
           // The page on screen stays until the new project's main data is in: swapping to empty
           // lists and filling them in a moment later is the flash. A slow read is not waited on
           // past a short bound; the page then fills in as it arrives.
-          await Promise.race([
-            Promise.all(
-              PRELOAD.map(([collection, read]) =>
-                client.prefetchQuery({
-                  queryKey: [collection, opened.repoRoot],
-                  queryFn: () => read(host),
-                }),
+          try {
+            await Promise.race([
+              Promise.all(
+                PRELOAD.map(([collection, read]) =>
+                  client.prefetchQuery({
+                    queryKey: [collection, opened.repoRoot],
+                    queryFn: () => read(host),
+                    networkMode: "always",
+                  }),
+                ),
               ),
-            ),
-            new Promise((done) => setTimeout(done, PRELOAD_WAIT_MS)),
-          ]);
+              new Promise((done) => setTimeout(done, PRELOAD_WAIT_MS)),
+            ]);
+          } finally {
+            // reads held for the project being left are dropped, not resumed against the new one
+            await client.cancelQueries({
+              predicate: (q) => !q.queryKey.includes(opened.repoRoot),
+            });
+          }
           // Every project-scoped key carries the repository root, so moving to the new root is
           // one write: its queries start (or show what they kept and refresh) and the old
           // project's entries stay where they are, under its own root.
@@ -180,6 +204,8 @@ export function HostProvider({ host, children }: { host: Host; children: ReactNo
           throw error;
         } finally {
           switches.current--;
+          // reads resume once no switch is in flight; an overlapping one keeps them held
+          if (switches.current === 0) onlineManager.setOnline(true);
         }
       },
     }),
