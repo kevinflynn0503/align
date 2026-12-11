@@ -95,7 +95,7 @@ publish:
 mac:
   icon: build/icon.icns
   # Release builds sign with the Developer ID from CSC_LINK / CSC_KEY_PASSWORD and are notarized
-  # (APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID). Local builds without them fall back to
+  # (App Store Connect API key: APPLE_API_KEY, APPLE_API_KEY_ID, APPLE_API_ISSUER). Local builds without them fall back to
   # an ad-hoc seal (ALIGN_ADHOC_SIGN=1 in package:dir), which is not distribution signing.
   category: public.app-category.developer-tools
   hardenedRuntime: true
