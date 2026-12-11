@@ -5,7 +5,7 @@ const base = process.argv[2],
   out = process.argv[3];
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 for (const lang of ["en", "zh"]) {
-  for (const theme of ["dark", "light"]) {
+  for (const theme of [lang === "en" ? "dark" : "light"]) {
     const ctx = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       deviceScaleFactor: 2,
@@ -19,7 +19,7 @@ for (const lang of ["en", "zh"]) {
       },
       [lang, theme],
     );
-    await page.goto(base);
+    await page.goto(lang === "en" ? `${base}/?locale=en` : base);
     await page.waitForTimeout(2500);
     const side = page.getByRole("complementary").first();
     const shot = async (name) => {
@@ -29,6 +29,18 @@ for (const lang of ["en", "zh"]) {
     await shot("channel");
     await side.getByRole("button", { name: /^Align$/ }).click();
     await shot("project");
+    await page
+      .getByRole("tab", { name: lang === "en" ? /PRs & branches/ : /PR 与分支/ })
+      .first()
+      .click()
+      .catch(() =>
+        page
+          .getByText(lang === "en" ? /PRs & branches/ : /PR 与分支/)
+          .first()
+          .click(),
+      );
+    await shot("review");
+    await side.getByRole("button", { name: /^Align$/ }).click();
     await side
       .getByRole("button", { name: lang === "en" ? /^Lead$|^总负责$/ : /^总负责$/ })
       .first()

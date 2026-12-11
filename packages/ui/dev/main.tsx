@@ -29,6 +29,8 @@ const host = bridge
       seeded: params.get("empty") === null,
       stress: params.get("stress") !== null,
       tickMs: Number(params.get("tick") ?? 900),
+      // ?locale=en seeds the demo project in English (README screenshots, English demo)
+      ...(params.get("locale") === "en" ? { locale: "en" as const } : {}),
     });
 
 // Handy for poking at the host from the console.

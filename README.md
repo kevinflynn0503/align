@@ -17,7 +17,7 @@ Claude Code, Codex, OpenCode, Cursor and more — on one project, side by side, 
 [Docs](apps/docs/en) ·
 [简体中文](README.zh-CN.md)
 
-<img src="docs/images/project-en-dark.png" alt="Align project overview" width="100%" />
+<img src="docs/images/channel-en-dark.png" alt="Channel work tree" width="100%" />
 
 </div>
 
@@ -38,12 +38,12 @@ real project without losing track: who is doing what, what is waiting on you, an
 
 <table>
 <tr>
-<td width="50%"><b>Channels and the work tree</b><br/>Long-lived areas of responsibility, each with its own tasks, documents and lead.<br/><br/><img src="docs/images/channel-en-dark.png" alt="Channel work tree" /></td>
+<td width="50%"><b>Project overview</b><br/>Progress, running agents, what waits on you and what is ready to review, on one page.<br/><br/><img src="docs/images/project-en-dark.png" alt="Project overview" /></td>
 <td width="50%"><b>Talk to the project lead</b><br/>Describe a goal; the lead proposes channels and tasks, you confirm, it dispatches.<br/><br/><img src="docs/images/lead-en-dark.png" alt="Project lead conversation" /></td>
 </tr>
 <tr>
 <td width="50%"><b>Your squad of agents</b><br/>Each agent is a CLI, a model, skills and permissions. See who is running, waiting or idle.<br/><br/><img src="docs/images/agents-en-dark.png" alt="Agents" /></td>
-<td width="50%"><b>Review before anything lands</b><br/>Runs end as candidate commits on their own branch; checks run, you review the diff and merge.<br/><br/><img src="docs/images/project-en-dark.png" alt="Review" /></td>
+<td width="50%"><b>Review before anything lands</b><br/>Runs end as candidate commits on their own branch; checks run, you review the diff and merge.<br/><br/><img src="docs/images/review-en-dark.png" alt="Review" /></td>
 </tr>
 </table>
 

@@ -17,7 +17,7 @@ Claude Code、Codex、OpenCode、Cursor 等，在同一个项目里并行工作�
 [文档](apps/docs) ·
 [English](README.md)
 
-<img src="docs/images/project-zh-light.png" alt="Align 项目总览" width="100%" />
+<img src="docs/images/channel-zh-light.png" alt="频道工作树" width="100%" />
 
 </div>
 
@@ -34,12 +34,12 @@ Claude Code、Codex、OpenCode、Cursor 等，在同一个项目里并行工作�
 
 <table>
 <tr>
-<td width="50%"><b>频道与工作树</b><br/>长期的职责范围，各有自己的任务、文档和负责人。<br/><br/><img src="docs/images/channel-zh-light.png" alt="频道工作树" /></td>
+<td width="50%"><b>项目总览</b><br/>进度、正在运行的 Agent、等你处理和待审查的内容，都在一页里。<br/><br/><img src="docs/images/project-zh-light.png" alt="项目总览" /></td>
 <td width="50%"><b>和总负责对话</b><br/>说一个目标，总负责提出频道和任务，你确认后它来派发。<br/><br/><img src="docs/images/lead-zh-light.png" alt="总负责对话" /></td>
 </tr>
 <tr>
 <td width="50%"><b>你的 Agent 小队</b><br/>每个 Agent 是一个 CLI 加模型、技能和权限，谁在跑、谁在等一目了然。<br/><br/><img src="docs/images/agents-zh-light.png" alt="小队" /></td>
-<td width="50%"><b>先审查，再合入</b><br/>运行结束是独立分支上的候选提交，跑完检查，你看过改动再合并。<br/><br/><img src="docs/images/project-zh-light.png" alt="审查" /></td>
+<td width="50%"><b>先审查，再合入</b><br/>运行结束是独立分支上的候选提交，跑完检查，你看过改动再合并。<br/><br/><img src="docs/images/review-zh-light.png" alt="审查" /></td>
 </tr>
 </table>
 
