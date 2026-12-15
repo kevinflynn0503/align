@@ -4,8 +4,13 @@ name: CI
 # real Electron, and the three provider CLIs the product drives are developed
 # and dogfooded on macOS.
 on:
+  # Check the proposed merge once, not both the branch push and the PR.
+  # Never run contributor code under pull_request_target or with release secrets.
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,6 +25,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       # pnpm must exist before setup-node so the store cache can be keyed.
       - uses: pnpm/action-setup@v4
@@ -53,6 +60,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
