@@ -5,6 +5,8 @@ import type {
   BoardEntryKind,
   BoardPostInput,
   BoardReadQuery,
+  BoardTaskChange,
+  BoardTransition,
   BoardReadResult,
   BoardScopeType,
 } from "@align/contracts";
@@ -56,8 +58,35 @@ function normalizeStringList(values: readonly string[] | undefined): string[] {
   return out;
 }
 
+function transition(raw: unknown): BoardTransition | undefined {
+  if (typeof raw !== "string") return undefined;
+  try {
+    const record = JSON.parse(raw);
+    const valid = (v: unknown) =>
+      v === null ||
+      (typeof v === "object" &&
+        v !== null &&
+        "kind" in v &&
+        (v.kind === "agent" || v.kind === "person") &&
+        "id" in v &&
+        typeof v.id === "string");
+    if (
+      record &&
+      valid(record.from) &&
+      valid(record.to) &&
+      (record.parentTaskId === null || typeof record.parentTaskId === "string")
+    )
+      return record as BoardTransition;
+  } catch {
+    /* A damaged snapshot must not hide the rest of the log. */
+  }
+  return undefined;
+}
+
 function entryFromRow(row: Row): BoardEntry {
+  const change = transition(row.transition_json);
   return {
+    ...(change ? { transition: change } : {}),
     id: text(row.id),
     seq: Number(row.seq ?? 0),
     scopeType: text(row.scope_type) as BoardScopeType,
@@ -105,6 +134,11 @@ export class BoardStore {
       clauses.push("scope_id = ?");
       params.push(q.scopeId);
     }
+    if (q.excludeProgress) clauses.push("kind <> 'progress'");
+    if (q.taskId) {
+      clauses.push("(task_id = ? OR (task_id IS NULL AND scope_type = 'task' AND scope_id = ?))");
+      params.push(q.taskId, q.taskId);
+    }
     const rawLimit = q.limit ?? DEFAULT_LIMIT;
     const limit = Math.max(1, Math.min(MAX_LIMIT, Math.floor(Number(rawLimit) || DEFAULT_LIMIT)));
 
@@ -131,10 +165,12 @@ export class BoardStore {
     return { entries, latestSeq };
   }
 
-  post(input: BoardPostInput): BoardEntry {
+  post(input: BoardPostInput | BoardTaskChange["post"], snapshot?: BoardTransition): BoardEntry {
+    const { kind } = input;
     if (!SCOPE_TYPES.has(input.scopeType))
       throw new Error(`Invalid board scopeType: ${input.scopeType}`);
-    if (!ENTRY_KINDS.has(input.kind)) throw new Error(`Invalid board kind: ${input.kind}`);
+    if (!snapshot && !ENTRY_KINDS.has(input.kind))
+      throw new Error(`Invalid board kind: ${input.kind}`);
     const scopeId = input.scopeId.trim();
     if (!scopeId) throw new Error("Board scopeId is required");
     const summary = input.summary.trim();
@@ -148,20 +184,21 @@ export class BoardStore {
     const result = this.db
       .prepare(
         `INSERT INTO board_entry
-         (id, scope_type, scope_id, kind, summary, author_agent_id, author_run_id, task_id, refs, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, scope_type, scope_id, kind, summary, author_agent_id, author_run_id, task_id, refs, created_at, transition_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
         input.scopeType,
         scopeId,
-        input.kind,
+        kind,
         summary,
         authorAgentId,
         authorRunId,
         taskId,
         JSON.stringify(refs),
         createdAt,
+        snapshot ? JSON.stringify(snapshot) : null,
       );
     const seq = Number(result.lastInsertRowid);
     return {
@@ -169,7 +206,8 @@ export class BoardStore {
       seq,
       scopeType: input.scopeType,
       scopeId,
-      kind: input.kind,
+      kind,
+      ...(snapshot ? { transition: snapshot } : {}),
       summary,
       authorAgentId,
       authorRunId,

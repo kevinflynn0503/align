@@ -133,6 +133,8 @@ export function ChannelScreen({ channelId }: { channelId: string }) {
   const { entries: channelBoardEntries } = useBoardEntries({
     scopeType: "channel",
     scopeId: channelId,
+    excludeProgress: true,
+    limit: 100,
   });
   const boardBadgeCount = useMemo(
     () => channelBoardEntries.filter((entry) => entry.kind !== "progress").length,
@@ -904,7 +906,11 @@ export function ChannelScreen({ channelId }: { channelId: string }) {
           )}
 
           {view === "board" && (
-            <BlackboardFeed scopeType="channel" scopeId={channel.id} channelTitle={channel.title} />
+            <BlackboardFeed
+              scopeType="channel"
+              scopeId={channel.id}
+              floatingComposer={composerShown}
+            />
           )}
 
           {activePin?.kind === "doc" && (

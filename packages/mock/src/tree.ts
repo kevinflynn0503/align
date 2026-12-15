@@ -12,12 +12,14 @@ import type {
   WorkTypeDefinition,
 } from "@align/contracts";
 import {
+  boardTaskChanges,
   sameAssignee,
   workStateFor,
   workStatus,
   normalizeAgentConfiguration,
 } from "@align/contracts";
 
+import { postBoardEntry } from "./board.js";
 import { mirrorTasks } from "./changes.js";
 import { recordOf, removeRecord } from "./records.js";
 import { type Bus, type MockState, nextId, now } from "./state.js";
@@ -32,6 +34,11 @@ import { statusOf, TASK_TYPE, workType } from "./work-types.js";
 
 export function stripUndefined<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+}
+
+function recordChange(state: MockState, bus: Bus, task: Task, previous?: Task) {
+  for (const change of boardTaskChanges(previous, task, [...state.areas.values()], state.project))
+    postBoardEntry(state, bus, change.post, change.transition);
 }
 
 export function createTask(state: MockState, bus: Bus, input: TaskInput): Task {
@@ -58,6 +65,7 @@ export function createTask(state: MockState, bus: Bus, input: TaskInput): Task {
     updatedAt: now(),
   };
   state.tasks.set(task.id, task);
+  recordChange(state, bus, task);
   mirrorTasks(state);
   bus.emit("tasks", [task.id]);
   return task;
@@ -117,6 +125,7 @@ export function updateTask(
       : {}),
   };
   state.tasks.set(id, next);
+  recordChange(state, bus, next, current);
   mirrorTasks(state);
   bus.emit("tasks", [id]);
   return next;
