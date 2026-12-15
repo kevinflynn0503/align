@@ -210,6 +210,8 @@ describe("golden paths on the mock Host", () => {
 
   it("继续：a task the person stopped says who worked on it last and carries on in the same run line", async () => {
     await boot();
+    // Keep the first run live until the user can actually press Stop.
+    host.hold();
     const task = await host.createTask({
       title: "整理登录日志",
       areaId: "auth",

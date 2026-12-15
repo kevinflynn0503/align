@@ -66,7 +66,10 @@ beforeEach(() => {
     },
   ];
 });
+let removeListener: (() => void) | undefined;
 afterEach(() => {
+  removeListener?.();
+  removeListener = undefined;
   host.dispose();
   vi.restoreAllMocks();
 });
@@ -82,6 +85,25 @@ function enablePreview(open = vi.fn(async () => session), activeSession = sessio
     checkedAt: "2026-09-12T00:00:00.000Z",
     source: activeSession.source,
   }));
+  // about:blank has no preview bridge. Acknowledge the first load of each mock
+  // frame at load time, not after a potentially expensive screen query. Never
+  // acknowledge subsequent navigations: the departure test exercises those.
+  const loaded = new WeakSet<HTMLIFrameElement>();
+  const onLoad = (event: Event) => {
+    const frame = event.target;
+    if (
+      !(frame instanceof HTMLIFrameElement) ||
+      frame.src !== activeSession.url ||
+      loaded.has(frame)
+    )
+      return;
+    loaded.add(frame);
+    queueMicrotask(() => {
+      if (frame.isConnected) send(frame, { type: "ready" });
+    });
+  };
+  document.addEventListener("load", onLoad, true);
+  removeListener = () => document.removeEventListener("load", onLoad, true);
   Object.assign(host, { openPreview: open, previewStatus, closePreview: close });
   return { open, previewStatus, close };
 }
@@ -185,7 +207,7 @@ it("shows the live source and handles navigation, external links, errors, and ex
   const tasks = await host.tasks();
   const writes = vi.spyOn(host, "writeFile");
   const preview = within(await boot());
-  const frame = preview.getByTitle("可运行组件 的运行预览") as HTMLIFrameElement;
+  const frame = (await preview.findByTitle("可运行组件 的运行预览")) as HTMLIFrameElement;
   send(frame, { type: "external", url: "https://attacker.invalid" }, "https://attacker.invalid");
   send(frame, { type: "error", message: "wrong frame" }, "null", window);
   send(frame, { type: "external", url: { malicious: true } });
@@ -229,7 +251,7 @@ it("reports an unavailable host and keeps source plus the bundled preview availa
 it("exits after a frame load that did not come from the authorized preview host", async () => {
   const calls = enablePreview();
   const preview = within(await boot());
-  const frame = preview.getByTitle("可运行组件 的运行预览") as HTMLIFrameElement;
+  const frame = (await preview.findByTitle("可运行组件 的运行预览")) as HTMLIFrameElement;
   send(frame, { type: "ready" });
   fireEvent.load(frame);
   fireEvent.load(frame);
