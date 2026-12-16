@@ -116,6 +116,53 @@ describe("orchestration upgrade", () => {
     await host.close();
   });
 
+  it("records committed ownership and completion once, with immutable recipients and task filtering", async () => {
+    const bench = makeBench();
+    benches.push(bench);
+    const host = await openHost(bench, [ada, { ...ada, id: "bob", name: "Bob" }]);
+    const task = await host.createTask({
+      title: "Timeline",
+      areaId: "core",
+      assignee: { kind: "agent", id: "ada" },
+    });
+    const child = await host.createTask({
+      title: "Branch",
+      areaId: "core",
+      parentId: task.id,
+      assignee: { kind: "agent", id: "ada" },
+    });
+    const read = async () => (await host.boardEntries({ taskId: child.id })).entries;
+    await host.updateTask(child.id, { assignee: { kind: "agent", id: "bob" } });
+    await host.updateTask(child.id, { status: "review" });
+    expect((await read()).some((e) => e.kind === "completed")).toBe(false);
+    await host.updateTask(child.id, { status: "done" });
+    await host.updateTask(child.id, { title: "Renamed" });
+    await host.updateTask(child.id, { status: "todo", assignee: { kind: "agent", id: "ada" } });
+    const events = await read();
+    expect(events.map((e) => e.kind)).toEqual(["handoff", "handoff", "completed", "handoff"]);
+    expect(events[1]?.transition).toMatchObject({
+      from: { id: "ada" },
+      to: { id: "bob" },
+      parentTaskId: task.id,
+    });
+    expect(events[2]?.transition?.to?.id).toBe("bob");
+    expect(events.every((e) => e.taskId === child.id && e.scopeId === "core")).toBe(true);
+    const note = { scopeType: "task" as const, scopeId: child.id, summary: "Background activity" };
+    await host.postBoardEntry({ ...note, kind: "progress" });
+    await host.close();
+    const reopened = await openHost(bench);
+    const recent = await reopened.boardEntries({
+      taskId: child.id,
+      excludeProgress: true,
+      limit: 2,
+    });
+    expect(recent.entries).toEqual(events.slice(-2));
+    const legacy = await reopened.postBoardEntry({ ...note, kind: "handoff" });
+    expect((await reopened.boardEntries({ taskId: child.id, limit: 1 })).entries).toEqual([legacy]);
+    expect(legacy.transition).toBeUndefined();
+    await reopened.close();
+  });
+
   it("handles task.update, auto-handoff, board.* and memory.*", async () => {
     const state = tempDir("align-tools-");
     const store = new RunStore("/repo", state);
@@ -193,12 +240,13 @@ describe("orchestration upgrade", () => {
     });
 
     // A run cannot bypass review by setting done or review itself, but may move tasks between
-    // running and waiting; a person marking done auto-posts a handoff to the channel board.
+    // running and waiting; task.done posts a candidate handoff, not a committed completion.
     for (const status of ["done", "review"])
       await expect(
         registry.run(makeCtx("run"), "task.update", { id: "t-1", status }),
       ).rejects.toMatchObject({ code: "use_task_done" });
     await registry.run(makeCtx("run"), "task.update", { id: "t-1", status: "waiting" });
+    await registry.run(makeCtx("run"), "task.done", { summary: "candidate" });
     await registry.run(makeCtx("user"), "task.update", { id: "t-1", status: "done" });
     await expect(
       registry.run(makeCtx("run"), "task.update", { id: "t-2", status: "review" }),

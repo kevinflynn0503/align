@@ -418,6 +418,71 @@ try {
   check(true, "channel page shows the floating composer");
   await shot("channel-floating-composer");
 
+  // Drive the real Host in the disposable project. No CLI or user account is involved.
+  await win.evaluate(async () => {
+    const host = window.alignHost;
+    const agent = (id) => ({ kind: "agent", id });
+    for (const [id, name, provider] of [
+      ["lead", "Ada", "codex"],
+      ["worker", "Codex", "codex"],
+      ["docs", "Claude Code", "claude"],
+      ["qa", "OpenCode", "codex"],
+    ]) {
+      await host.call("saveAgent", [
+        { id, name, provider, model: "", instructions: "", isolation: "worktree" },
+      ]);
+    }
+    const post = (kind, summary) =>
+      host.call("postBoardEntry", [
+        { scopeType: "channel", scopeId: "design", kind, summary, authorAgentId: "lead" },
+      ]);
+    await post("decision", "支付回调按订单号去重，每笔订单只发货一次。");
+    const task = (title) =>
+      host.call("createTask", [{ areaId: "design", title, assignee: agent("lead") }]);
+    const update = (id, patch) => host.call("updateTask", [id, patch]);
+    const a = await task("修复重复发货");
+    const b = await task("补齐回调测试");
+    await update(a.id, { assignee: agent("worker") });
+    await update(b.id, { assignee: agent("docs") });
+    await update(a.id, { status: "done" });
+    await update(b.id, { assignee: agent("qa") });
+    await update(b.id, { status: "done" });
+    await post("digest", "支付回调的两项子任务都已完成。");
+    await post("blocker", "导出文件默认保留多久？");
+  });
+  await win
+    .getByRole("button", { name: /^黑板报/ })
+    .first()
+    .click();
+  const log = win.getByRole("region", { name: "协同记录" });
+  const links = log.getByRole("button", { name: "补齐回调测试" });
+  await links.nth(3).waitFor({ timeout: 10000 });
+  await win.waitForTimeout(400);
+  await shot("blackboard-timeline");
+  await log.getByRole("button", { name: "从早到晚" }).click();
+  await log.getByRole("button", { name: "已完成" }).click();
+  check(
+    (await links.count()) === 1 && (await log.getByRole("article").count()) === 2,
+    "only completed task changes remain",
+  );
+  await links.first().click();
+  const history = win.getByRole("heading", { name: "协同记录" }).nth(1);
+  await history.waitFor({ timeout: 6000 });
+  await win.waitForTimeout(400);
+  await shot("blackboard-detail");
+  await win.keyboard.press("Escape");
+  await history.waitFor({ state: "hidden", timeout: 6000 });
+  check(
+    (await links.count()) === 1 &&
+      (await log.getByRole("button", { name: "最新在前" }).isVisible()),
+    "return from task preserves order and filter",
+  );
+  await log.getByRole("button", { name: "全部" }).click();
+  await win
+    .getByRole("button", { name: /^工作树/ })
+    .first()
+    .click();
+
   // The chevron folds and unfolds the channels.
   await sidebar().getByRole("button", { name: "收起 alpha" }).click();
   check(
