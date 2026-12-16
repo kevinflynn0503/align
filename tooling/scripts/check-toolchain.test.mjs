@@ -100,8 +100,15 @@ test("every catalog entry has at least one workspace consumer", () => {
   assert.deepEqual(orphans, [], "a catalog entry with no importer is removed, not kept as intent");
 });
 
-test("CI runs the whole local gate on every push and pull request", () => {
-  assert.match(ci, /^on:\n {2}push:\n {2}pull_request:$/mu);
+test("CI verifies PRs targeting main and main pushes without duplicate topic-branch builds", () => {
+  const triggers = ci.match(/^on:\n((?:[ ].*\n)+)/mu)?.[1] ?? "";
+  for (const event of ["push", "pull_request"]) {
+    const block = triggers.match(new RegExp(`^  ${event}:\\n((?:    .*\\n)+)`, "mu"))?.[1];
+    assert.equal(block?.trim(), "branches: [main]", event);
+  }
+  assert.match(triggers, /^  workflow_dispatch:$/mu);
+  assert.doesNotMatch(triggers, /^  pull_request_target:/mu);
+  assert.match(ci, /- run: pnpm e2e$/mu);
   assert.match(ci, /- run: pnpm install --frozen-lockfile$/mu);
   assert.match(ci, /- run: pnpm verify$/mu);
   assert.match(ci, /runs-on: macos-/u, "the desktop build needs a real Electron");
