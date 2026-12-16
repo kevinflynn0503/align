@@ -48,6 +48,43 @@ run it before opening a pull request.
 6. Do not copy code from other projects without a verified license, a pinned revision, original
    paths, checksums and a change record under `third_party/` (see `third_party/README.md`).
 
+## From fork to merge
+
+1. Fork this repository. Create a topic branch from the latest upstream `main`
+   in your fork. For example, after cloning your fork:
+   ```sh
+   git remote add upstream https://github.com/kevinflynn0503/align.git  # once
+   git fetch upstream main
+   git switch -c fix/short-description upstream/main
+   # Make, test and commit your changes, then:
+   git push -u origin HEAD
+   ```
+2. Open a PR against `kevinflynn0503/align:main`. Use a draft for work in progress.
+   Explain the user-visible difference and include reproduction steps or screenshots
+   for UI changes. Redact private paths, prompts and project data.
+3. The `verify` check runs the workspace gate and the built desktop tests. The
+   `e2e` check exercises browser journeys. GitHub may hold a first-time contributor's
+   run until a maintainer reviews the diff and authorizes CI. No deployment credentials
+   are needed. If a check fails, link the failing step rather than just rerunning it.
+4. Mark the PR ready for review. CODEOWNERS requests a maintainer review for
+   outside contributions. Push fixes to the same branch and resolve conversations.
+   If the base has moved, update your branch from upstream and let CI run again.
+
+### Maintainers
+
+- Inspect workflow, install-script and dependency changes **before** allowing CI on
+  an external PR. Approving a workflow run is not approval to merge.
+- Review the latest diff and the test evidence. AI review is advisory; the
+  maintainer decides whether to merge. There is no second-approver requirement
+  while the project has one maintainer.
+- Only after review, choose **Squash and merge**, or **Enable auto-merge** for
+  that PR if required checks are pending. Do not bypass checks. A changed head
+  needs another look. Never enable auto-merge for all incoming contributions.
+- Merging to `main` runs CI. Relevant site changes also trigger the GitHub Pages
+  workflow. The Cloudflare production site is deployed separately. Merging a PR
+  does not publish an app update: the release workflow prepares a draft from a
+  version tag or a manual run. Check the signed artifacts before publishing.
+
 ## Licensing of contributions
 
 By submitting a contribution you agree that it is licensed under the same terms as the files it

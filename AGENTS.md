@@ -165,3 +165,12 @@ window-mode state machine; an empty cell is a gap to close, not to discover late
 - At most five parallel implementation workstreams in one batch.
 - A delegated task must not create additional subagents.
 - Each batch must finish its end-to-end acceptance gate before dependent work starts.
+
+## Code Review Rules
+
+- Flag a change that treats an Agent report, run exit or watcher event as proof that a task is
+  complete. Check the committed work state, not just a notification.
+- Flag writes to global CLI settings or data crossing projects after a workspace switch. Host
+  operations must stay scoped to the intended project and run.
+- Flag PR workflows that execute untrusted changes with write access, deployment secrets or
+  signing credentials. Keep publishing separate from PR validation.

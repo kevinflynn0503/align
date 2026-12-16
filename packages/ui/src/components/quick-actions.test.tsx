@@ -50,9 +50,14 @@ it("coordinator: a fill button leaves its opening in the focused input", async (
   expect(say).not.toHaveBeenCalled();
 });
 
-const channel = async (channelId: string) => {
+const channel = async (channelId: string, idle = false) => {
   localStorage.clear();
   host = new MockHost({ tickMs: 0 });
+  // Replace records in this Host only: seeded task objects can be shared by later Hosts.
+  if (idle) {
+    for (const [id, task] of host.state.tasks)
+      host.state.tasks.set(id, { ...task, status: "review" });
+  }
   render(
     <MantineProvider>
       <StoreProvider host={host}>
@@ -76,10 +81,13 @@ it("channel: dispatch and stuck-task buttons appear only when the channel has su
   cleanup();
   host.dispose();
 
-  host.state.tasks.forEach((t) => ((t as { status: string }).status = "review"));
-  const idle = within(await channel("shell"));
+  const idle = within(await channel("shell", true));
   expect(await idle.findByRole("button", { name: "拆分这个频道的任务" })).toBeTruthy();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await waitFor(() =>
+    expect(
+      (screen.getByRole("textbox", { name: "频道对话输入" }) as HTMLTextAreaElement).disabled,
+    ).toBe(false),
+  );
   expect(idle.queryByRole("button", { name: "派发待办" })).toBeNull();
   expect(idle.queryByRole("button", { name: "看看卡住的任务" })).toBeNull();
 });
@@ -87,9 +95,14 @@ it("channel: dispatch and stuck-task buttons appear only when the channel has su
 it("channel: a send button sends into the channel conversation", async () => {
   const row = within(await channel("auth"));
   const send = vi.spyOn(host, "sendConversation");
-  const split = row.getByRole("button", { name: "拆分这个频道的任务" }) as HTMLButtonElement;
-  await waitFor(() => expect(split.disabled).toBe(false));
-
+  // The channel can rebind while the project and its agents load. Wait for
+  // its actual tasks and use the current action, not a detached initial chip.
+  await row.findByRole("button", { name: "派发待办" });
+  const split = await waitFor(() => {
+    const action = row.getByRole("button", { name: "拆分这个频道的任务" }) as HTMLButtonElement;
+    expect(action.disabled).toBe(false);
+    return action;
+  });
   fireEvent.click(split);
 
   await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
