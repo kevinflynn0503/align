@@ -57,7 +57,7 @@ real project without losing track: who is doing what, what is waiting on you, an
 Align updates itself: new versions download in the background and apply on the next restart
 (**Settings → About & updates**).
 
-> **Status: early preview.** macOS on Apple Silicon only for now.
+> **Status: early preview.** macOS on Apple Silicon only for now. Releases are signed with a Developer ID and notarized, so Align opens normally; keep it in Applications so in-app updates work.
 
 ## Supported agent CLIs
 

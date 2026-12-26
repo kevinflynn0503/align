@@ -94,15 +94,29 @@ const desktop = {
     ipcRenderer.invoke("desktop:reveal-run-file", path),
   personalAppScheme: "align-app" as const,
   /** The app's version and where updating stands; `onUpdate` hears every change. */
-  updateState: (): Promise<{ version: string; state: unknown; auto: boolean }> =>
-    ipcRenderer.invoke("desktop:update:state"),
+  updateState: (): Promise<{
+    version: string;
+    state: unknown;
+    auto: boolean;
+    host: { version: string; liveRuns: number } | null;
+  }> => ipcRenderer.invoke("desktop:update:state"),
   checkForUpdate: (): Promise<unknown> => ipcRenderer.invoke("desktop:update:check"),
+  downloadUpdate: (): Promise<unknown> => ipcRenderer.invoke("desktop:update:download"),
   installUpdate: (): Promise<void> => ipcRenderer.invoke("desktop:update:install"),
   setAutoUpdate: (on: boolean): Promise<boolean> => ipcRenderer.invoke("desktop:update:auto", on),
   onUpdate: (listener: (state: unknown) => void): (() => void) => {
     const handler = (_event: unknown, state: unknown) => listener(state);
     ipcRenderer.on("desktop:update:state", handler);
     return () => ipcRenderer.removeListener("desktop:update:state", handler);
+  },
+  /** The background service still on an older version until its running tasks finish. */
+  onUpdateHost: (
+    listener: (host: { version: string; liveRuns: number } | null) => void,
+  ): (() => void) => {
+    const handler = (_event: unknown, host: { version: string; liveRuns: number } | null) =>
+      listener(host);
+    ipcRenderer.on("desktop:update:host", handler);
+    return () => ipcRenderer.removeListener("desktop:update:host", handler);
   },
 };
 

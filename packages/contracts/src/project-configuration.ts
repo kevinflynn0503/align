@@ -16,6 +16,8 @@ export type ProjectNavigationId = (typeof PROJECT_NAVIGATION_IDS)[number] | `vie
 
 export interface ProjectTemplateOptions {
   readonly templateId?: string;
+  /** Language for Host-written text of a project created by this open; an existing project keeps its own. */
+  readonly language?: "zh" | "en";
 }
 export interface ProjectTemplate {
   readonly id: string;

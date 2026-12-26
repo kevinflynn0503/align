@@ -45,6 +45,7 @@ export function openProject(
   p: MockProjects,
   text: HostText,
   repoRoot: string,
+  language: "zh" | "en" = "zh",
 ): Project {
   if (p.plainDirs.has(repoRoot)) throw new Error(text.errors.notGitRepo);
   const name = repoRoot.split("/").filter(Boolean).at(-1) ?? "project";
@@ -62,11 +63,11 @@ export function openProject(
     checks: ["pnpm test"],
     defaultProvider: "codex",
     coordinatorId: null,
-    language: "zh",
+    language,
   };
   state.files.set(
     ".work/project.yaml",
-    `name: ${name}\nrepo: .\nchecks:\n  - pnpm test\nlanguage: zh\n`,
+    `name: ${name}\nrepo: .\nchecks:\n  - pnpm test\nlanguage: ${language}\n`,
   );
   return state.project;
 }

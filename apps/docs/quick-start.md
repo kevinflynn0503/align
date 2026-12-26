@@ -12,12 +12,12 @@
 
 ### macOS（DMG）
 
-1. 获取 `Align-<版本>-arm64.dmg`。
-2. 打开 DMG，把 Align 拖进「应用程序」。
-3. 第一次打开：在「应用程序」里**右键 Align，选「打开」**，再确认一次。
+1. 从 [Releases](https://github.com/kevinflynn0503/align/releases/latest) 下载 `Align-mac-arm64.dmg`。只有 Apple 芯片（arm64）版本，没有 Intel 版。
+2. 打开 DMG，把 Align 拖进「应用程序」，再从「应用程序」里打开。
 
-::: info 为什么要右键打开
-当前安装包是 ad-hoc 签名，没有经过苹果公证。右键打开只需要做一次。
+::: info 签名与更新
+正式发布的 Align 使用 Developer ID 签名并通过苹果公证，可以直接打开，不需要右键。
+应用内更新要求 Align 位于「应用程序」文件夹。直接在挂载的 DMG 里运行无法更新。
 :::
 
 ### Windows
@@ -43,6 +43,10 @@ pnpm dev
 # 打包 macOS DMG，产物在 apps/desktop/release/
 pnpm --filter @align/desktop package:mac
 ```
+
+::: warning 本地构建不是正式发布包
+用 `package:dir` 在本机打出的应用只有 ad-hoc 签名，没有公证。第一次打开时，macOS 可能提示无法验证开发者；在「应用程序」里右键 Align，选「打开」，再确认一次即可。
+:::
 
 只想看界面：`pnpm --filter @align/ui dev`，它使用模拟 Host，不会运行任何 CLI。
 

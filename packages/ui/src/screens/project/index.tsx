@@ -52,6 +52,7 @@ import { CoordinatorPane } from "./coordinator-pane.js";
 export type ProjectSection = "overview" | "prs" | "workspaces" | "docs";
 
 const ENTRY_KIND_STYLE: Record<BoardEntryKind, string> = {
+  completed: "bg-tint-green text-green",
   blocker: "bg-tint-red text-red",
   handoff: "bg-tint-amber text-amber",
   decision: "bg-tint-purple text-purple",
@@ -61,6 +62,8 @@ const ENTRY_KIND_STYLE: Record<BoardEntryKind, string> = {
 
 function boardKindText(kind: BoardEntryKind): string {
   switch (kind) {
+    case "completed":
+      return msg("已完成");
     case "blocker":
       return msg("阻塞");
     case "handoff":
@@ -80,6 +83,7 @@ function BoardKindMark({ kind }: { kind: BoardEntryKind }) {
       return <IconAlertTriangle size={11} className="shrink-0" />;
     case "handoff":
       return <IconArrowRight size={11} className="shrink-0" />;
+    case "completed":
     case "decision":
       return <IconCheck size={11} className="shrink-0" />;
     default:

@@ -1,10 +1,21 @@
+import type { WorkAssignee } from "./assignment.js";
+
+export interface BoardTransition {
+  readonly from: WorkAssignee | null;
+  readonly to: WorkAssignee | null;
+  readonly parentTaskId: string | null;
+}
+
 export type BoardScopeType = "project" | "channel" | "task";
 
-export type BoardEntryKind = "progress" | "decision" | "blocker" | "handoff" | "digest";
+export type BoardEntryKind =
+  "progress" | "decision" | "blocker" | "handoff" | "digest" | "completed";
 
 export interface BoardEntry {
   readonly id: string;
   readonly seq: number;
+  /** Immutable ownership at write time. Never infer historical recipients from today's owner. */
+  readonly transition?: BoardTransition;
   readonly scopeType: BoardScopeType;
   readonly scopeId: string;
   readonly kind: BoardEntryKind;
@@ -19,7 +30,7 @@ export interface BoardEntry {
 export interface BoardPostInput {
   readonly scopeType: BoardScopeType;
   readonly scopeId: string;
-  readonly kind: BoardEntryKind;
+  readonly kind: Exclude<BoardEntryKind, "completed">;
   readonly summary: string;
   readonly authorAgentId?: string | null;
   readonly authorRunId?: string | null;
@@ -28,6 +39,8 @@ export interface BoardPostInput {
 }
 
 export interface BoardReadQuery {
+  readonly excludeProgress?: boolean;
+  readonly taskId?: string;
   readonly scopeType?: BoardScopeType;
   readonly scopeId?: string;
   readonly sinceSeq?: number;

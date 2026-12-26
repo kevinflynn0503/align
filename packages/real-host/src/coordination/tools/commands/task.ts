@@ -331,10 +331,7 @@ const taskUpdate = defineCommand({
       () => ctx.deps.host.updateTask(id, patch),
       (updated) => text.events.taskUpdated(updated.id, updated.title),
     );
-    if (patch.status === "done") {
-      const summary = optionalStr(args.goal) ?? task.result?.summary ?? task.title;
-      await postTaskHandoff(ctx, task, summary);
-    }
+    // ProjectHost records committed completions, including changes made outside this command.
     return { task };
   },
 });

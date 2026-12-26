@@ -23,6 +23,7 @@ import { PreviewLeaseBook, type PreviewLeaseSnapshot, type PreviewReservation } 
 import type { PreviewValidation } from "./source.js";
 import { startDevServer, type DevServerArtifact } from "./dev-server.js";
 import type { ProcessRegistry } from "../runtime/types.js";
+import { importChunk } from "../work/lazy-chunk.js";
 
 type ComponentBuilder = typeof import("./component.js").buildComponentPreview;
 type DevServerStarter = typeof startDevServer;
@@ -210,7 +211,8 @@ export class PreviewHost {
     try {
       if (resource.preview?.kind === "component") {
         const buildComponent =
-          this.#buildComponent ?? (await import("./component.js")).buildComponentPreview;
+          this.#buildComponent ??
+          (await importChunk(() => import("./component.js"))).buildComponentPreview;
         signal.throwIfAborted();
         artifact = await buildComponent(repo, resource, signal);
         signal.throwIfAborted();

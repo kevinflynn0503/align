@@ -1,6 +1,15 @@
-import { setupUpdates } from "./updates.js";
+import { publishPendingHost, setupUpdates, type Updates } from "./updates.js";
 import { registerHostServiceIpc } from "./host-service-ipc.js";
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell } from "electron";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeTheme,
+  shell,
+  webContents,
+} from "electron";
 import {
   MAX_IMPORTED_MATERIAL_BYTES,
   TITLEBAR_HEIGHT,
@@ -17,7 +26,11 @@ import { runFilePath } from "./run-file.js";
 import { desktopIconPath } from "./icon.js";
 import { installPreviewNavigationGuard } from "./preview-navigation.js";
 import { installRendererProtocol, loadRendererWindow } from "./renderer-protocol.js";
-import { hostService, stateDir, stopHost, stopHostOnQuit } from "./host-process.js";
+import { hostMode, hostService, stateDir, stopHost, stopHostOnQuit } from "./host-process.js";
+import { HostUpgradeWatcher } from "./host-upgrade.js";
+import { offerMoveToApplications } from "./applications.js";
+import { confirmLeaveUnsaved, confirmRestartWithRuns, windowLanguage } from "./prompts.js";
+import { UnloadGuard } from "./unload-guard.js";
 import { guardGuestWebviewContents, installWebviewSecurityGuards } from "./webview-security.js";
 import {
   configureSessions,
@@ -47,6 +60,40 @@ import {
 
 /** Read once at startup; see the `will-quit` handler at the bottom. */
 let stopHostWithApp = false;
+let updates: Updates | null = null;
+
+const windowOf = (contentsId: number): BrowserWindow | null => {
+  const contents = webContents.fromId(contentsId);
+  return contents ? BrowserWindow.fromWebContents(contents) : null;
+};
+
+const unloadGuard = new UnloadGuard({
+  // Background journeys never get a visible dialog; the page's refusal stands as before.
+  ask: async (contentsId, kind) =>
+    process.env.ALIGN_BACKGROUND !== "1" && confirmLeaveUnsaved(windowOf(contentsId), kind),
+  repeat: (kind, contentsId) => {
+    if (kind === "update") updates?.installNow();
+    else if (kind === "quit") app.quit();
+    else windowOf(contentsId)?.close();
+  },
+});
+
+async function reconnectWindows(): Promise<void> {
+  await Promise.allSettled(BrowserWindow.getAllWindows().map((win) => hostFor(win.webContents)));
+}
+
+/** Live Runs keep going on the current Host after the restart; the person may wait instead. */
+async function beforeUpdateInstall(sender: Electron.WebContents): Promise<boolean> {
+  const status = await hostService.status().catch(() => null);
+  const liveRuns = status?.liveRuns ?? 0;
+  if (
+    liveRuns > 0 &&
+    !(await confirmRestartWithRuns(BrowserWindow.fromWebContents(sender), liveRuns))
+  )
+    return false;
+  unloadGuard.intend("update");
+  return true;
+}
 
 const lastProjectFile = () => join(app.getPath("userData"), "last-project.json");
 
@@ -195,6 +242,12 @@ function createWindow(state: WindowState, mode: WindowMode = "workbench"): Brows
     },
   });
   windowModes.set(win.id, mode);
+  const contentsId = win.webContents.id;
+  win.on("close", () => unloadGuard.intend("close"));
+  win.webContents.on("will-prevent-unload", (event) => {
+    if (unloadGuard.refused(contentsId)) event.preventDefault();
+  });
+  win.once("closed", () => unloadGuard.closed(contentsId));
   if (compact && state.x !== undefined && state.y !== undefined)
     restoredWindowBounds.set(win.id, {
       x: state.x,
@@ -276,7 +329,9 @@ function buildMenu(): void {
     const target = win ?? BrowserWindow.getAllWindows()[0];
     if (!target) return;
     const host = await hostFor(target.webContents);
-    await host.openProject(root);
+    // A folder without `.work/` becomes a project here; its Host-written text follows the language
+    // this window shows, as when the window itself opens one.
+    await host.openProject(root, { language: await windowLanguage(target) });
     await noteProject(target.webContents.id, root, host);
   };
   const template: Electron.MenuItemConstructorOptions[] = [
@@ -357,9 +412,7 @@ app.whenReady().then(async () => {
     },
     openWindow: openProjectWindow,
   });
-  registerHostServiceIpc(hostService, async () => {
-    await Promise.allSettled(BrowserWindow.getAllWindows().map((win) => hostFor(win.webContents)));
-  });
+  registerHostServiceIpc(hostService, reconnectWindows);
   ipcMain.handle("desktop:settings:get", () => desktopSettings());
   ipcMain.handle("host:connection:get", (event) => connectionState(event.sender.id));
   ipcMain.handle("desktop:settings:set", async (_event, patch: unknown) => {
@@ -415,7 +468,10 @@ app.whenReady().then(async () => {
   });
   await restoreThemeSource();
   await loadDesktopSettings();
-  setupUpdates();
+  const placement = await offerMoveToApplications();
+  if (placement === "moved") return;
+  updates = setupUpdates(beforeUpdateInstall);
+  if (placement === "blocked") updates.block();
   stopHostWithApp = await stopHostOnQuit();
   const first = createWindow(
     await loadWindowState(),
@@ -423,10 +479,21 @@ app.whenReady().then(async () => {
   );
   // Its session also reopens the last project; the window paints either way.
   await hostFor(first.webContents).catch(() => undefined);
+  if (app.isPackaged && hostMode() === "process")
+    void new HostUpgradeWatcher({
+      appVersion: app.getVersion(),
+      status: () => hostService.status(),
+      restart: () => hostService.control("restart"),
+      reconnect: reconnectWindows,
+      publish: publishPendingHost,
+      everyMs: 30_000,
+    }).tick();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) void loadWindowState().then(createWindow);
   });
 });
+
+app.on("before-quit", () => unloadGuard.intend("quit"));
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();

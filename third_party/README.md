@@ -67,8 +67,8 @@ dependency is recorded below, even when the bytes live elsewhere in the tree.
 
 ### Multica execution and attributed derivations
 
-- [Unmodified server module and complete license](./multica/49aeaac259a17c95465cab7f9924a63d52951a42/README.md), pinned by [`multica/source.json`](./multica/source.json) (the only Multica pin).
-- Built as the `multica` daemon by `apps/desktop/scripts/build-multica-daemon.mjs` and run by the Host as its server; no file is changed (`ORIGIN.json` holds the per-file hashes, `CHANGES.md` records no changes; proprietary `server/ee` is excluded).
+- [Unmodified server module and complete license](./multica/62f74502cde24882c5cced6ee8d96310112c1274/README.md), pinned by [`multica/source.json`](./multica/source.json) (the only Multica pin).
+- Release v0.17.4. Built as `align-runtime` by `apps/desktop/scripts/build-align-runtime.mjs` from a staged copy with the build-time patch set in [`multica/PATCHES.md`](./multica/PATCHES.md), and run by the Host as its server; the vendored files are never changed (`ORIGIN.json` holds the per-file hashes, `CHANGES.md` records no changes; proprietary `server/ee` is excluded).
 - Align source files written against upstream commit `00e24a8` are listed in [`multica/DERIVED.md`](./multica/DERIVED.md) and stay under the Multica License.
 - Full LICENSE, NOTICE and per-file hashes ship with the package under `licenses/multica-daemon/`.
 

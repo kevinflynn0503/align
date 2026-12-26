@@ -490,6 +490,9 @@ export interface ReviewVerdict {
   readonly at: string;
 }
 
+/** Where a rejection reason went when it was decided. */
+export type RejectDelivery = "started" | "queued" | "waiting";
+
 export interface Review {
   readonly runId: string;
   readonly taskId: string;
@@ -499,6 +502,14 @@ export interface Review {
   readonly checks: readonly CheckResult[];
   readonly decision: "pending" | "merged" | "rejected";
   readonly rejectReason: string | null;
+  /**
+   * Where the rejection reason went: a Run started with it, a Run queued behind
+   * the Agent's other work carries it, or it waits for the task's next Run
+   * (prerequisites changed, no free Agent). `delivered` once a Run's input held it.
+   */
+  readonly rejectDelivery?: RejectDelivery | "delivered";
+  /** The Run whose input carried the rejection reason; later Runs do not repeat it. */
+  readonly rejectDeliveredTo?: string;
   readonly decidedAt: string | null;
   readonly version?: {
     readonly candidateCommit: string;

@@ -1,4 +1,4 @@
-import type { Agent, Review, Run, Task, Workspace } from "@align/contracts";
+import type { Agent, RejectDelivery, Review, Run, Task, Workspace } from "@align/contracts";
 import { hostText } from "@align/contracts";
 
 import { mergeBranch, removeWorktree } from "../../workspace/git.js";
@@ -15,8 +15,8 @@ const now = () => new Date().toISOString();
 
 export interface ReviewHooks {
   liveRunCount(agentId: string): number;
-  /** Start `run`'s first turn in `workspace`, with `followUp` as section ⑤. */
-  launch(run: Run, task: Task, agent: Agent, workspace: Workspace, followUp?: string): void;
+  /** Start `run`'s first turn in `workspace`, now or when the Agent has a free slot. */
+  launch(run: Run, task: Task, agent: Agent, workspace: Workspace): void;
 }
 
 export async function mergeRun(
@@ -109,47 +109,89 @@ export async function rejectRun(
   const review = store.reviews.get(runId);
   const run = store.runs.get(runId);
   if (!review || !run) throw new Error(text.errors.noReview);
-  const decided: Review = {
-    ...review,
-    decision: "rejected",
-    rejectReason: reason,
-    decidedAt: now(),
+  const decide = (rejectDelivery: RejectDelivery): Review => {
+    const { rejectDeliveredTo: _delivered, ...undelivered } = review;
+    const decided: Review = {
+      ...undelivered,
+      decision: "rejected",
+      rejectReason: reason,
+      rejectDelivery,
+      decidedAt: now(),
+    };
+    store.reviews.set(runId, decided);
+    store.emit("reviews", [runId]);
+    store.push(runId, {
+      kind: "review",
+      at: now(),
+      decision: "rejected",
+      reason,
+      delivery: rejectDelivery,
+    });
+    return decided;
   };
-  store.reviews.set(runId, decided);
-  store.emit("reviews", [runId]);
-  store.push(runId, { kind: "review", at: now(), decision: "rejected", reason });
   const task = (await deps.tasks()).find((t) => t.id === run.taskId);
   const agent = agents.find((a) => a.id === run.agentId);
-  const maxConcurrent = agent ? Math.max(1, agent.maxConcurrent ?? 1) : 1;
-  if (task && agent && hooks.liveRunCount(agent.id) < maxConcurrent) {
-    // Reject records the review decision even if changed prerequisites prevent another turn.
-    try {
-      await executableTask(deps, task.id);
-    } catch {
-      await deps.setTaskStatus(task.id, "waiting");
-      return decided;
-    }
-    // Same worktree, so the same provider session (32 §5.4): the agent
-    // continues from where it stopped. A per-turn override on the rejected
-    // Run does not carry over; the new Run starts from the Agent's settings.
-    const ws = store.workspaces.get(run.workspaceId);
-    const next = freshRun(
-      {
-        taskId: run.taskId,
-        agentId: run.agentId,
-        workspaceId: run.workspaceId,
-        channelId: task.areaId ?? null,
-      },
-      agent,
-    );
-    await recordExecutionInput(deps, next, task);
-    store.runs.set(next.id, next);
-    store.events.set(next.id, []);
-    store.emit("runs", [next.id]);
-    await deps.setTaskStatus(task.id, "running");
-    if (ws) hooks.launch(next, task, agent, ws, text.events.rejectFollowUp(reason));
-  } else if (task) {
-    await deps.setTaskStatus(task.id, "todo");
+  const ws = store.workspaces.get(run.workspaceId);
+  if (!task || !agent || !ws) {
+    const decided = decide("waiting");
+    if (task) await deps.setTaskStatus(task.id, "todo");
+    return decided;
   }
+  // Reject records the review decision even if changed prerequisites prevent another turn.
+  try {
+    await executableTask(deps, task.id);
+  } catch {
+    const decided = decide("waiting");
+    await deps.setTaskStatus(task.id, "waiting");
+    return decided;
+  }
+  // Same worktree, so the same provider session (32 §5.4): the agent
+  // continues from where it stopped. A per-turn override on the rejected
+  // Run does not carry over; the new Run starts from the Agent's settings.
+  // A busy Agent parks the Run in the queue; its first turn claims the reason.
+  const busy = hooks.liveRunCount(agent.id) >= Math.max(1, agent.maxConcurrent ?? 1);
+  const decided = decide(busy ? "queued" : "started");
+  const next = freshRun(
+    {
+      taskId: run.taskId,
+      agentId: run.agentId,
+      workspaceId: run.workspaceId,
+      channelId: task.areaId ?? null,
+    },
+    agent,
+  );
+  await recordExecutionInput(deps, next, task);
+  store.runs.set(next.id, next);
+  store.events.set(next.id, []);
+  store.emit("runs", [next.id]);
+  await deps.setTaskStatus(task.id, "running");
+  hooks.launch(next, task, agent, ws);
   return decided;
+}
+
+/**
+ * The follow-up for the task's latest rejection that no Run has carried yet,
+ * recorded as delivered to `runId` so later Runs do not repeat it.
+ */
+export function claimRejection(deps: EngineDeps, taskId: string, runId: string): string | null {
+  const { store } = deps;
+  const latest = [...store.reviews.values()]
+    .filter((r) => r.taskId === taskId && r.decidedAt)
+    .sort((a, b) => (a.decidedAt ?? "").localeCompare(b.decidedAt ?? ""))
+    .at(-1);
+  if (
+    !latest ||
+    latest.decision !== "rejected" ||
+    !latest.rejectReason ||
+    !latest.rejectDelivery ||
+    latest.rejectDeliveredTo
+  )
+    return null;
+  store.reviews.set(latest.runId, {
+    ...latest,
+    rejectDelivery: "delivered",
+    rejectDeliveredTo: runId,
+  });
+  store.emit("reviews", [latest.runId]);
+  return hostText(deps.project().language).events.rejectFollowUp(latest.rejectReason);
 }

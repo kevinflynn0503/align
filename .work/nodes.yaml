@@ -7611,8 +7611,10 @@ nodes:
     id: cy
   goal: 基于真实 Host Run 状态展示各 Agent 实时槽位、并发与排队原因以及前置依赖串行等待，移除常驻文件占用卡片，聚焦置顶阻塞、结构化交接单、共识决定与阶段汇合。
   acceptance: 频道顶栏、黑板报与项目总览严格区分真实运行进程与静态工作状态，展示明确 Agent 身份、依赖串行等待与高信号协同记录。
+  result:
+    summary: 已接入频道黑板报与统一任务详情。按任务记录指派、转交和完成，缺少接手人不补猜，运行结束不等于完成。真实 Host 读回、工作台测试及隔离 Electron 交接与返回旅程通过，截图和检查记录见 artifacts/board-flow-live/。待产品复核，未发布。
   created_at: '2026-12-07T06:55:00.000Z'
-  updated_at: '2026-12-07T10:35:00.000Z'
+  updated_at: '2026-12-15T01:16:13.757Z'
 - id: task-builtin-skills-detail-viewer
   type: task
   title: 支持点击内置产品 Skill 查看完整 SKILL.md 详情

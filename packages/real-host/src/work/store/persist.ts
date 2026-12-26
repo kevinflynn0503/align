@@ -222,7 +222,7 @@ export class StateDb {
       ...(r.verification
         ? (JSON.parse(text(r.verification)) as Pick<
             Review,
-            "version" | "mergedCommit" | "cleanupError"
+            "version" | "mergedCommit" | "cleanupError" | "rejectDelivery" | "rejectDeliveredTo"
           >)
         : {}),
     }));
@@ -246,6 +246,8 @@ export class StateDb {
           ...(review.version ? { version: review.version } : {}),
           ...(review.mergedCommit ? { mergedCommit: review.mergedCommit } : {}),
           ...(review.cleanupError ? { cleanupError: review.cleanupError } : {}),
+          ...(review.rejectDelivery ? { rejectDelivery: review.rejectDelivery } : {}),
+          ...(review.rejectDeliveredTo ? { rejectDeliveredTo: review.rejectDeliveredTo } : {}),
         }),
       );
   }

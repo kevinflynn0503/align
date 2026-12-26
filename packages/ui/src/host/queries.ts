@@ -665,6 +665,8 @@ export function useBoardEntries(query?: BoardReadQuery): BoardReadResult {
         root ?? null,
         query?.scopeType ?? null,
         query?.scopeId ?? null,
+        query?.taskId ?? null,
+        query?.excludeProgress ?? false,
         query?.sinceSeq ?? null,
         query?.limit ?? null,
       ],

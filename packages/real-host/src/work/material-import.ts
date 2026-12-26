@@ -15,6 +15,7 @@ import { BlockList, isIP, type LookupFunction } from "node:net";
 import { parseHTML } from "linkedom";
 
 import type { ContentVersions } from "./content-versions.js";
+import { importChunk } from "./lazy-chunk.js";
 import type { ProjectContentFiles } from "./project-content.js";
 
 const WEB_BYTES = 5 * 1024 * 1024;
@@ -300,10 +301,12 @@ async function extractPdf(
   if (!workerScope.pdfjsWorker) {
     // PDF.js deliberately omits declarations for the worker entry; preloading it keeps bundled
     // Node Hosts on the fake-worker path without a loose pdf.worker.mjs runtime file.
-    // @ts-expect-error See https://github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions
-    workerScope.pdfjsWorker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
+    workerScope.pdfjsWorker = await importChunk(
+      // @ts-expect-error See https://github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions
+      () => import("pdfjs-dist/legacy/build/pdf.worker.mjs"),
+    );
   }
-  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const { getDocument } = await importChunk(() => import("pdfjs-dist/legacy/build/pdf.mjs"));
   const task = getDocument({ data: new Uint8Array(bytes) });
   try {
     const pdf = await task.promise;

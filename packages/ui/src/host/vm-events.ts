@@ -5,6 +5,7 @@ import { msg } from "../lib/i18n.js";
 
 import { hm } from "./vm.js";
 import { buildTranscript, type TranscriptItem } from "./transcript.js";
+import { rejectDeliveryText } from "../lib/reject-delivery.js";
 
 /* ── run events → conversation (32 §12.5) ─────────────────────────────── */
 
@@ -66,12 +67,11 @@ function messageEvent(e: Extract<TranscriptItem, { kind: "message" }>, agentId: 
   return { kind: "agent", who: agentId, at: hm(e.at), text: e.text };
 }
 
-const reviewText = (e: Extract<TimelineEvent, { kind: "review" }>) =>
-  e.decision === "merged"
-    ? msg("你已合并这次改动")
-    : e.reason
-      ? msg("你已打回：{0}", e.reason)
-      : msg("你已打回这次改动");
+const reviewText = (e: Extract<TimelineEvent, { kind: "review" }>) => {
+  if (e.decision === "merged") return msg("你已合并这次改动");
+  const said = e.reason ? msg("你已打回：{0}", e.reason) : msg("你已打回这次改动");
+  return e.delivery ? `${said} · ${rejectDeliveryText(e.delivery)}` : said;
+};
 
 /** The task drawer's run timeline: the shared transcript, with run dividers around it. */
 export function toEvents(events: readonly TimelineEvent[], run: RunInfo): Event[] {

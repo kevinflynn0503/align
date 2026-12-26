@@ -51,7 +51,7 @@ Claude Code、Codex、OpenCode、Cursor 等，在同一个项目里并行工作�
 
 Align 会自动更新：新版本在后台下载，下次重启时生效（**设置 → 关于与更新**）。
 
-> **状态：早期预览。** 目前只支持 Apple 芯片的 macOS。
+> **状态：早期预览。** 目前只支持 Apple 芯片的 macOS。正式发布包已用 Developer ID 签名并通过苹果公证，可以直接打开；请放在「应用程序」里，应用内更新才能生效。
 
 ## 支持的 Agent CLI
 

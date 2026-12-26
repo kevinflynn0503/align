@@ -13,6 +13,9 @@ configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(() => cleanup());
 
+// The suite reads the Chinese copy; the UI follows the system language when nothing is stored.
+Object.defineProperty(navigator, "languages", { value: ["zh-CN"], configurable: true });
+
 // happy-dom lacks these; Mantine, motion and the canvas probe them at mount.
 if (!("ResizeObserver" in globalThis)) {
   class ResizeObserver {

@@ -111,6 +111,9 @@ export function ReviewPane({
         <ReviewBar
           t={t}
           decided={review.decision !== "pending"}
+          {...(review.decision === "rejected" && review.rejectDelivery
+            ? { delivery: review.rejectDelivery }
+            : {})}
           checking={busy}
           suggestedReason={blockingReason(review.verdicts)}
         />

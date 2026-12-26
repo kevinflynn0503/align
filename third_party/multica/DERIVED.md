@@ -4,9 +4,9 @@ Source files outside `third_party/` whose headers cite Multica commit
 `00e24a8eded8d79809d877325dcaaa2e4a3aebb7` (adapted behavior, composition
 references or derived navigation and ordering intent). They were written
 against that upstream commit. Align's single pinned Multica revision is now
-`49aeaac259a17c95465cab7f9924a63d52951a42` (`source.json`); its unmodified
+`62f74502cde24882c5cced6ee8d96310112c1274` (`source.json`); its unmodified
 copy, with the complete Multica License and NOTICE, is in
-`49aeaac259a17c95465cab7f9924a63d52951a42/`. The same license governs these
+`62f74502cde24882c5cced6ee8d96310112c1274/`. The same license governs these
 files; their headers keep the commit they were written against.
 
 These files are governed by the Multica License (Apache License 2.0 plus the

@@ -1,7 +1,8 @@
 import { IconArrowRight } from "@tabler/icons-react";
 
 import { msg } from "../../lib/i18n.js";
-import { useReviewOf, useRuns, useStore } from "../../store.js";
+import { BoardTimeline } from "../board/board-entry-card.js";
+import { useBoardEntries, useReviewOf, useRuns, useStore } from "../../store.js";
 import { Markdown } from "../markdown.js";
 import { AgentAvatar, Button } from "../primitives.js";
 import { StateDot } from "../pickers/marks.js";
@@ -15,6 +16,7 @@ export function WorkActivity({ work }: { work: Work }) {
   return (
     <>
       <WorkResult work={work} />
+      {work.task && <TaskCoordination taskId={work.task.id} />}
       {work.task && <WorkSupervision work={work} />}
       {work.task && <TaskActivity work={work} />}
     </>
@@ -121,6 +123,20 @@ function TaskActivity({ work }: { work: Work }) {
           {msg("{0} 个文件的改动", review.files.length)} <IconArrowRight size={12} />
         </Button>
       )}
+    </Section>
+  );
+}
+
+function TaskCoordination({ taskId }: { taskId: string }) {
+  const { entries } = useBoardEntries({ taskId, limit: 100, excludeProgress: true });
+  const records = entries.filter(
+    (e) =>
+      (e.taskId ?? (e.scopeType === "task" ? e.scopeId : null)) === taskId && e.kind !== "progress",
+  );
+  if (!records.length) return null;
+  return (
+    <Section title={msg("协同记录")}>
+      <BoardTimeline entries={records} compact />
     </Section>
   );
 }

@@ -1,7 +1,7 @@
 # Align's modifications to Multica
 
 Align's agent runtime (`align-runtime`) is built from the Multica server tree
-vendored unmodified in `49aeaac259a17c95465cab7f9924a63d52951a42/` (see
+vendored unmodified in `62f74502cde24882c5cced6ee8d96310112c1274/` (see
 `source.json` and that directory's `ORIGIN.json`). The vendored copy is never
 edited. At build time `apps/desktop/scripts/build-align-runtime.mjs` (through
 `tooling/scripts/align-runtime-source.mjs`) copies `server/` into

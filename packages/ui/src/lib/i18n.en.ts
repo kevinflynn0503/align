@@ -1573,6 +1573,10 @@ export const EN: { [zh: string]: string } = {
   问总负责: "Ask coordinator",
   正在进行: "In progress",
   "等待 {0}": "Waiting on {0}",
+  从早到晚: "Oldest first",
+  最新在前: "Newest first",
+  交接给: "Handed off to",
+  指派: "Assigned",
   协同记录: "Coordination log",
   全部空闲: "All idle",
   "路径重叠：{0}": "Path overlap: {0}",
@@ -1909,4 +1913,16 @@ export const EN: { [zh: string]: string } = {
   自动更新: "Automatic updates",
   "启动时和每 6 小时检查一次，在后台下载，重启后生效":
     "Checks at launch and every 6 hours, downloads in the background, applies after a restart",
+  "输入模型 ID": "Type a model id",
+  已打回: "Sent back",
+  原因已交给执行者: "The reason went to the executor",
+  "原因已记下，执行者空闲后带着它开始": "Reason recorded; the executor starts with it when free",
+  "原因已记下，任务下次执行时交给执行者": "Reason recorded; the task's next run gets it",
+  下载: "Download",
+  "有新版本 {0}，点击下载后可重启更新":
+    "Version {0} is available; download it, then restart to update",
+  "更新需要先把 Align 移到“应用程序”文件夹，再重新打开":
+    "Updates need Align in the Applications folder; move it there and reopen it",
+  "后台服务仍是 {0}，{1} 个运行中的任务结束后切换到新版本":
+    "The background service still runs {0} and switches to the new version after {1} running tasks finish",
 };

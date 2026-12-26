@@ -26,7 +26,7 @@ import {
 import { RunQueue } from "./engine/queue.js";
 import { proposalItem, type ProposalInput, type ProposalRequest } from "./proposal.js";
 import { freshRun, isResumable } from "./engine/recover.js";
-import { mergeRun, rejectRun } from "./engine/review.js";
+import { claimRejection, mergeRun, rejectRun } from "./engine/review.js";
 import { type LiveSession, runDirOf, SessionPool } from "./engine/sessions.js";
 import {
   prepareSupervisionDelivery,
@@ -720,6 +720,8 @@ export class Engine {
           ? "Channel gate: cross-model adversarial review is enabled. Verify acceptance criteria, boundary invariants, and concrete test evidence before calling task done."
           : "频道门禁：已开启异源模型对抗审查门禁。在声明任务完成前，必须提供可复核的验收核对、边界不变量与真实测试证据。"
         : "";
+    // Whichever Run of the task starts first after a rejection carries its reason, once.
+    const rejection = claimRejection(this.deps, task.id, run.id);
     const effectiveInstructions = [agent.instructions.trim(), gateNotice]
       .filter(Boolean)
       .join("\n\n");
@@ -745,7 +747,7 @@ export class Engine {
         paths: input.chain.flatMap((a) => a.paths),
         ...input.task,
       },
-      followUp,
+      followUp: [rejection, followUp].filter(Boolean).join("\n\n") || undefined,
       checks: project.checks,
       setup: worktree ? (project.setup ?? []) : [],
     });
@@ -1378,7 +1380,7 @@ export class Engine {
         this.deps,
         {
           liveRunCount: (agentId) => this.liveRunsOf(agentId).length,
-          launch: (run, task, agent, ws, followUp) => this.#launch(run, task, agent, ws, followUp),
+          launch: (run, task, agent, ws) => this.#launch(run, task, agent, ws),
         },
         runId,
         reason,

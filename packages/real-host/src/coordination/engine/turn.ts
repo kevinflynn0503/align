@@ -1,10 +1,10 @@
-import type { Agent, ContentVersion, Run, Task } from "@align/contracts";
+import type { Agent, ContentVersion, Run, Task, TimelineEvent } from "@align/contracts";
 import { areaChain } from "@align/contracts";
 import { join } from "node:path";
 import { sessionScopeOf } from "../../work/session-scope.js";
 
 import { resolveAgentEnvironment } from "../../runtime/agent-environment.js";
-import { redactText, redactValue } from "../../runtime/redact.js";
+import { redactInput, redactProse, redactText, redactValue } from "../../runtime/redact.js";
 import { MIN_SECRET_LENGTH } from "../../runtime/secrets.js";
 import type { SkillInput, TurnResult } from "../../runtime/types.js";
 import type { EngineDeps } from "./deps.js";
@@ -42,6 +42,27 @@ export interface TurnRequest {
 }
 
 const now = () => new Date().toISOString();
+
+/** Upstream's server ingest rules, after the exact secret values; ids, kinds, statuses and paths stay. */
+function redactEvent(streamed: TimelineEvent, secrets: readonly string[]): TimelineEvent {
+  const event = redactValue(streamed, secrets);
+  switch (event.kind) {
+    case "message":
+    case "reasoning":
+    case "error":
+      return { ...event, text: redactText(event.text) };
+    case "tool":
+      return {
+        ...event,
+        input: redactInput(event.input),
+        ...(event.output !== undefined ? { output: redactText(event.output) } : {}),
+      };
+    case "diff":
+      return event.patch === undefined ? event : { ...event, patch: redactText(event.patch) };
+    default:
+      return event;
+  }
+}
 
 export async function takeTurn(
   deps: EngineDeps,
@@ -130,7 +151,7 @@ export async function takeTurn(
         },
         (streamed) => {
           request.onActivity?.();
-          const event = redactValue(streamed, secrets);
+          const event = redactEvent(streamed, secrets);
           store.push(run.id, event);
           // Only the closing half of a call counts, or every file would count twice.
           if (
@@ -146,7 +167,7 @@ export async function takeTurn(
       .finally(() => staged.cleanup());
     const result = {
       ...raw,
-      finalText: redactText(raw.finalText, secrets),
+      finalText: redactProse(raw.finalText, secrets),
       ...(raw.error ? { error: redactText(raw.error, secrets) } : {}),
     };
     live.delete(run.id);
@@ -184,7 +205,7 @@ export async function takeTurn(
           (language === "en"
             ? `Completed turn (${toolActions} tool actions).`
             : `本轮执行完成（共 ${toolActions} 次工具操作）。`);
-        const redactedSummary = redactText(synthesized.slice(0, 4000), secrets);
+        const redactedSummary = redactProse(synthesized.slice(0, 4000), secrets);
         store.push(run.id, {
           kind: "message",
           at: now(),
@@ -195,7 +216,9 @@ export async function takeTurn(
         return { ...result, finalText: result.finalText || redactedSummary };
       }
     }
-    return declared && !result.finalText ? { ...result, finalText: declared } : result;
+    return declared && !result.finalText
+      ? { ...result, finalText: redactProse(declared, secrets) }
+      : result;
   } finally {
     live.delete(run.id);
     await bridge.release(run.id);

@@ -101,4 +101,33 @@ describe("BlackboardFeed", () => {
     expect(waiting.getByText("Auth Login UI")).toBeTruthy();
     expect(waiting.getByText("等待 Auth API Contract")).toBeTruthy();
   });
+
+  it("keeps the historical recipient, filters completion and reverses the same task history", async () => {
+    host = new MockHost({ seeded: true, tickMs: 0 });
+    const [a, b] = (await host.agents()).filter((agent) => !agent.archived);
+    const task = await host.createTask({
+      areaId: "auth",
+      title: "Callback retries",
+      assignee: { kind: "agent", id: a!.id },
+    });
+    await host.updateTask(task.id, { assignee: { kind: "agent", id: b!.id } });
+    await host.updateTask(task.id, { status: "done" });
+    renderBoard(host);
+    const log = within(await screen.findByRole("region", { name: "协同记录" }));
+    const history = () =>
+      log
+        .getAllByRole("article")
+        .filter((el) => within(el).queryByRole("button", { name: task.title }));
+    await waitFor(() => expect(history()).toHaveLength(3));
+    expect(within(history()[0]!).queryByText(b!.name)).toBeNull();
+    expect(within(history()[1]!).getByText(a!.name)).toBeTruthy();
+    expect(within(history()[1]!).getByText(b!.name)).toBeTruthy();
+    fireEvent.click(log.getByRole("button", { name: "从早到晚" }));
+    expect(within(history()[0]!).getByText(b!.name)).toBeTruthy();
+    fireEvent.click(log.getByRole("button", { name: "已完成" }));
+    expect(history()).toHaveLength(1);
+    expect(within(history()[0]!).queryByText(a!.name)).toBeNull();
+    fireEvent.click(log.getByRole("button", { name: "全部" }));
+    expect(history()).toHaveLength(3);
+  });
 });

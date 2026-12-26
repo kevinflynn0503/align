@@ -4,7 +4,7 @@ import { join } from "node:path";
 /*
  * A stand-in for `align-runtime daemon` (Multica's daemon with Align's patch
  * set) in tests. It speaks the same HTTP protocol to the Host's DaemonHub
- * (register, heartbeat, claim, start, messages, session, complete/fail,
+ * (register, batch heartbeat, claim, start, messages, session, complete/fail,
  * status, supplements, cancel-ack, model list, local skills, and the task's
  * attachment download/upload), so every test runs the Host's real daemon path.
  * Like the real runtime it reads its profile from ALIGN_RUNTIME_HOME.
@@ -202,12 +202,17 @@ async function register() {
 }
 
 async function heartbeat() {
-  for (const runtime of runtimes) {
-    const reply = await api("POST", "heartbeat", { runtime_id: runtime.id });
+  if (!runtimes.length) return;
+  const batch = await api("POST", "heartbeat", { runtime_ids: runtimes.map((r) => r.id), reason: "ws_disconnected" });
+  for (const reply of batch.runtimes || []) {
+    const runtime = runtimes.find((r) => r.id === reply.runtime_id);
+    if (!runtime) continue;
+    if (reply.runtime_gone) return register();
     if (reply.pending_model_list)
       await api("POST", "runtimes/" + runtime.id + "/models/" + reply.pending_model_list.id + "/result", {
         status: "completed",
         models: MODELS[runtime.provider] || [],
+        supported: Boolean(MODELS[runtime.provider]),
       });
     if (reply.pending_local_skills)
       await api("POST", "runtimes/" + runtime.id + "/local-skills/" + reply.pending_local_skills.id + "/result", {

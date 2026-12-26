@@ -3,6 +3,8 @@ import type {
   BoardClaimInput,
   BoardEntry,
   BoardPostInput,
+  BoardTaskChange,
+  BoardTransition,
   BoardReadQuery,
   BoardReadResult,
   Change,
@@ -355,8 +357,11 @@ export class RunStore {
     return this.#db ? this.#d.board.list(query) : { entries: [], latestSeq: 0 };
   }
 
-  postBoardEntry(input: BoardPostInput): BoardEntry {
-    const entry = this.#d.board.post(input);
+  postBoardEntry(
+    input: BoardPostInput | BoardTaskChange["post"],
+    snapshot?: BoardTransition,
+  ): BoardEntry {
+    const entry = this.#d.board.post(input, snapshot);
     for (const listener of this.#boardListeners) listener(entry);
     this.emit("board", [entry.id]);
     return entry;

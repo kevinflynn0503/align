@@ -86,6 +86,9 @@ interface Entry {
   claimed: Map<string, string>;
 }
 
+/** How many times an empty or failed model list is asked for again (after 1 s, 2 s, 4 s). */
+const MODEL_RETRIES = 3;
+
 /** How long a cancelled task may wait for the daemon to acknowledge before it is ended here. */
 const CANCEL_GRACE_MS = 90_000;
 
@@ -145,6 +148,8 @@ export class DaemonHub {
   readonly #registered = new Set<() => void>();
   #pendingModelList = new Set<string>();
   readonly #modelsReported = new Set<string>();
+  /** Empty or failed model-list probes so far, by runtime id. */
+  readonly #modelAttempts = new Map<string, number>();
   /** Local skill / MCP inventory requests, by runtime id, answered through the heartbeat. */
   readonly #inventories = new Map<
     string,
@@ -480,27 +485,23 @@ export class DaemonHub {
     if (route === "workspaces") return reply(200, [{ id: WORKSPACE, name: "Align" }]);
     if (route === "register") return reply(200, this.#register(body));
     if (route === "heartbeat") {
-      const runtimeId = String(body.runtime_id ?? "");
-      const ask = this.#pendingModelList.has(runtimeId);
-      this.#pendingModelList.delete(runtimeId);
-      const inventory = this.#inventories.get(runtimeId)?.find((request) => !request.sent);
-      if (inventory) inventory.sent = true;
-      return reply(200, {
-        runtime_id: runtimeId,
-        status: "ok",
-        ...(ask ? { pending_model_list: { id: runtimeId } } : {}),
-        ...(inventory ? { pending_local_skills: { id: inventory.id } } : {}),
-      });
+      // The batch form (protocol.DaemonHeartbeatBatchRequest): one ack per distinct runtime, in
+      // request order. No next_heartbeat_ms: the daemon would raise it to at least 15 s, and the
+      // Host's model-list and inventory requests ride on these acks every 2 s.
+      if (Array.isArray(body.runtime_ids))
+        return reply(200, {
+          status: "ok",
+          runtimes: [...new Set(body.runtime_ids.map(String))].map((id) => this.#ack(id)),
+        });
+      const ack = this.#ack(String(body.runtime_id ?? ""));
+      return ack.runtime_gone ? reply(404, { error: "runtime not found" }) : reply(200, ack);
     }
     if (route === "tasks/claim") return reply(200, { tasks: this.#claim(body) });
 
     let m = route.match(/^runtimes\/([^/]+)\/models\/[^/]+\/result$/);
     if (m) {
       const runtime = [...this.#runtimes.values()].find((r) => r.id === m![1]);
-      if (runtime && Array.isArray(body.models)) {
-        runtime.models = body.models as DaemonModel[];
-        this.#modelsReported.add(runtime.id);
-      }
+      if (runtime) this.#modelList(runtime, body);
       return reply(200);
     }
     m = route.match(/^runtimes\/([^/]+)\/local-skills\/([^/]+)\/result$/);
@@ -588,6 +589,50 @@ export class DaemonHub {
     }
   }
 
+  /** One runtime's heartbeat answer: the work waiting for it, or runtime_gone so the daemon re-registers. */
+  #ack(runtimeId: string): Record<string, unknown> {
+    if (![...this.#runtimes.values()].some((r) => r.id === runtimeId))
+      return { runtime_id: runtimeId, status: "runtime_gone", runtime_gone: true };
+    const ask = this.#pendingModelList.has(runtimeId);
+    this.#pendingModelList.delete(runtimeId);
+    const inventory = this.#inventories.get(runtimeId)?.find((request) => !request.sent);
+    if (inventory) inventory.sent = true;
+    return {
+      runtime_id: runtimeId,
+      status: "ok",
+      ...(ask ? { pending_model_list: { id: runtimeId } } : {}),
+      ...(inventory ? { pending_local_skills: { id: inventory.id } } : {}),
+    };
+  }
+
+  /**
+   * A model-list result. An empty or failed probe (seen once for Kiro right after start) is asked
+   * again a few times with backoff instead of becoming the runtime's catalog; a CLI that reports it
+   * has no model selection, or one that stays empty, is settled with what is known.
+   */
+  #modelList(runtime: RegisteredRuntime, body: Record<string, unknown>): void {
+    const models = Array.isArray(body.models) ? (body.models as DaemonModel[]) : [];
+    const completed = body.status === "completed";
+    if (completed && models.length) runtime.models = models;
+    const attempt = (this.#modelAttempts.get(runtime.id) ?? 0) + 1;
+    if ((completed && (models.length || body.supported === false)) || attempt > MODEL_RETRIES) {
+      this.#modelAttempts.delete(runtime.id);
+      this.#modelsReported.add(runtime.id);
+      return;
+    }
+    this.#modelAttempts.set(runtime.id, attempt);
+    this.#options.log?.(
+      `[runtime] ${runtime.provider} reported no models (${scrubRuntimeText(String(body.error ?? body.status ?? ""))}); asking again`,
+    );
+    setTimeout(
+      () => {
+        if (this.#runtimes.get(runtime.provider)?.id === runtime.id)
+          this.#pendingModelList.add(runtime.id);
+      },
+      1_000 * 2 ** (attempt - 1),
+    ).unref?.();
+  }
+
   #register(body: Record<string, unknown>) {
     this.#daemonId = String(body.daemon_id ?? "") || this.#daemonId;
     const reported = Array.isArray(body.runtimes)
@@ -603,6 +648,7 @@ export class DaemonHub {
         models: existing?.models ?? [],
       };
       this.#runtimes.set(provider, entry);
+      this.#modelAttempts.delete(entry.id);
       this.#pendingModelList.add(entry.id);
       return { id: entry.id, name: String(r.name ?? provider), provider, status: "online" };
     });
@@ -649,7 +695,10 @@ export class DaemonHub {
   ): void {
     const entry = this.#tasks.get(id);
     // Terminal reports are replayed after a daemon restart; an unknown task is simply done.
-    if (!entry) return op === "status" ? reply(404, { error: "task not found" }) : reply(200);
+    if (!entry)
+      return op === "status"
+        ? reply(404, { error: "task not found" })
+        : reply(200, op === "process-cleanup-confirmed" ? { confirmed: false } : {});
     const s = (key: string) => (typeof body[key] === "string" ? (body[key] as string) : undefined);
     switch (op) {
       case "status":
@@ -685,6 +734,10 @@ export class DaemonHub {
           ...(s("work_dir") ? { workDir: s("work_dir")! } : {}),
         });
         return reply(200);
+      // Align holds no per-agent fence after a run whose cleanup was unconfirmed, so there is
+      // never anything to lift; answering 200 also stops the daemon's retries.
+      case "process-cleanup-confirmed":
+        return reply(200, { confirmed: false });
       case "cancel-ack":
         this.#tasks.delete(id);
         giveBack(entry);

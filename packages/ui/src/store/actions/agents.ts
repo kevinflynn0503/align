@@ -3,7 +3,7 @@ import { providerForRuntime } from "@align/contracts";
 
 import { scopedKey } from "../../host/queries.js";
 import { providerId, toRuntimes } from "../../host/vm.js";
-import { msg } from "../../lib/i18n.js";
+import { currentLang, msg } from "../../lib/i18n.js";
 import { flushOnboardingDrafts } from "../onboarding.js";
 import type { ActionCtx, Actions } from "../types.js";
 import { modeAfterOpen } from "./window-mode.js";
@@ -259,7 +259,10 @@ export function agentActions(ctx: ActionCtx): AgentActions {
         if (dir) {
           await flushOnboardingDrafts(host, data.project?.repoRoot ?? null);
           const entered = modeAfterOpen(ctx);
-          entered(await switchProject(() => host.openProject(dir)), dir);
+          entered(
+            await switchProject(() => host.openProject(dir, { language: currentLang() })),
+            dir,
+          );
         }
       });
     },
@@ -267,7 +270,12 @@ export function agentActions(ctx: ActionCtx): AgentActions {
       void run(async () => {
         await flushOnboardingDrafts(host, data.project?.repoRoot ?? null);
         const entered = modeAfterOpen(ctx);
-        entered(await switchProject(() => host.openProject(root, options)), root);
+        entered(
+          await switchProject(() =>
+            host.openProject(root, { ...options, language: currentLang() }),
+          ),
+          root,
+        );
       }),
     probeRuntimes: async (ids, options) => {
       let result: Awaited<ReturnType<Actions["probeRuntimes"]>> = null;

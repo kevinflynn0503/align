@@ -37,7 +37,13 @@ const noProxy = Object.fromEntries(
 );
 const app = await electron.launch({
   cwd: desktop,
-  args: [join(desktop, "out/main/index.js"), `--user-data-dir=${join(base, "userdata")}`],
+  // The journeys find controls by their Chinese names; with no saved language the UI follows
+  // the system, so pin Chromium's locale instead of depending on the machine.
+  args: [
+    join(desktop, "out/main/index.js"),
+    `--user-data-dir=${join(base, "userdata")}`,
+    "--lang=zh-CN",
+  ],
   env: { ...process.env, ...noProxy, ALIGN_STATE_DIR: join(base, "state"), ALIGN_BACKGROUND: "1" },
 });
 

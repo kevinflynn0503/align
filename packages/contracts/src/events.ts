@@ -1,4 +1,4 @@
-import type { InboxItem, RunOutcome } from "./objects.js";
+import type { InboxItem, RejectDelivery, RunOutcome } from "./objects.js";
 
 /** Why a provider stopped the turn it was asked for (32 §5.2). */
 export type StopReason = "end_turn" | "cancelled" | "error";
@@ -80,7 +80,14 @@ export type TimelineEvent =
   /** `outcome` is the whole `RunOutcome` union: a restart writes `interrupted` here too. */
   | { kind: "status"; at: string; outcome: RunOutcome; summary?: string }
   /** What a person decided about the Run's change (32 §9). */
-  | { kind: "review"; at: string; decision: "merged" | "rejected"; reason?: string }
+  | {
+      kind: "review";
+      at: string;
+      decision: "merged" | "rejected";
+      reason?: string;
+      /** Where a rejection reason went when it was decided (`Review.rejectDelivery`). */
+      delivery?: RejectDelivery;
+    }
   | {
       kind: "usage";
       at: string;

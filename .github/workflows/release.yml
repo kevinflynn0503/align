@@ -32,8 +32,8 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version-file: third_party/multica/49aeaac259a17c95465cab7f9924a63d52951a42/server/go.mod
-          cache-dependency-path: third_party/multica/49aeaac259a17c95465cab7f9924a63d52951a42/server/go.sum
+          go-version-file: third_party/multica/62f74502cde24882c5cced6ee8d96310112c1274/server/go.mod
+          cache-dependency-path: third_party/multica/62f74502cde24882c5cced6ee8d96310112c1274/server/go.sum
 
       - run: pnpm install --frozen-lockfile
 

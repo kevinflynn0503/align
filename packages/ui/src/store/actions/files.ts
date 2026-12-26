@@ -1,5 +1,5 @@
 import { toUsage } from "../../host/vm.js";
-import { msg } from "../../lib/i18n.js";
+import { currentLang, msg } from "../../lib/i18n.js";
 import { flushOnboardingDrafts } from "../onboarding.js";
 import type { ActionCtx, Actions } from "../types.js";
 import { modeAfterOpen } from "./window-mode.js";
@@ -88,7 +88,9 @@ export function fileActions(ctx: ActionCtx): FileActions {
       if (!dir) return null;
       await flushOnboardingDrafts(host, data.project?.repoRoot ?? null);
       const entered = modeAfterOpen(ctx);
-      return switchProject(() => host.openProject(dir, options)).then(
+      return switchProject(() =>
+        host.openProject(dir, { ...options, language: currentLang() }),
+      ).then(
         (opened) => {
           entered(opened, dir);
           return { dir, failed: false };
@@ -105,7 +107,10 @@ export function fileActions(ctx: ActionCtx): FileActions {
         await host.initRepository!(dir);
         await flushOnboardingDrafts(host, data.project?.repoRoot ?? null);
         const entered = modeAfterOpen(ctx);
-        entered(await switchProject(() => host.openProject(dir, options)), dir);
+        entered(
+          await switchProject(() => host.openProject(dir, { ...options, language: currentLang() })),
+          dir,
+        );
       });
     },
     cloneAndOpenProject: (url, dir, options) => {
@@ -114,7 +119,12 @@ export function fileActions(ctx: ActionCtx): FileActions {
         const root = await host.cloneRepository!(url, dir);
         await flushOnboardingDrafts(host, data.project?.repoRoot ?? null);
         const entered = modeAfterOpen(ctx);
-        entered(await switchProject(() => host.openProject(root, options)), root);
+        entered(
+          await switchProject(() =>
+            host.openProject(root, { ...options, language: currentLang() }),
+          ),
+          root,
+        );
       });
     },
     forgetProject: async (root) => {

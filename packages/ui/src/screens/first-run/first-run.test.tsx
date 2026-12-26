@@ -68,7 +68,8 @@ describe("first run", () => {
     await waitFor(async () =>
       expect((await host.project())?.repoRoot).toBe("/Users/me/code/storefront"),
     );
-    expect(open).toHaveBeenCalledWith("/Users/me/code/storefront", undefined);
+    // A project it creates gets the language the window shows.
+    expect(open).toHaveBeenCalledWith("/Users/me/code/storefront", { language: "zh" });
   });
 });
 
@@ -80,7 +81,7 @@ it("opens a picked repository directly and retries the same directory after a fa
   fireEvent.click(screen.getByRole("button", { name: "打开仓库…" }));
   await screen.findByRole("alert");
   expect(await host.project()).toBeNull();
-  expect(open).toHaveBeenCalledWith(host.nextDirectory, undefined);
+  expect(open).toHaveBeenCalledWith(host.nextDirectory, { language: "zh" });
   fireEvent.click(screen.getByRole("button", { name: "重试" }));
   await screen.findByRole("list", { name: "步骤" });
   expect(open).toHaveBeenCalledTimes(2);

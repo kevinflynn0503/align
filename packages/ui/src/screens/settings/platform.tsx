@@ -226,15 +226,19 @@ export function AboutSettings() {
       ? msg("正在检查…")
       : state?.kind === "latest"
         ? msg("已是最新版本")
-        : state?.kind === "downloading"
-          ? msg("正在下载 {0}（{1}%）", state.version, state.percent)
-          : state?.kind === "ready"
-            ? msg("新版本 {0} 已下载，重启后生效", state.version)
-            : state?.kind === "error"
-              ? msg("检查失败：{0}", state.message)
-              : state?.kind === "unavailable"
-                ? msg("开发版本不检查更新")
-                : msg("尚未检查");
+        : state?.kind === "available"
+          ? msg("有新版本 {0}，点击下载后可重启更新", state.version)
+          : state?.kind === "blocked"
+            ? msg("更新需要先把 Align 移到“应用程序”文件夹，再重新打开")
+            : state?.kind === "downloading"
+              ? msg("正在下载 {0}（{1}%）", state.version, state.percent)
+              : state?.kind === "ready"
+                ? msg("新版本 {0} 已下载，重启后生效", state.version)
+                : state?.kind === "error"
+                  ? msg("检查失败：{0}", state.message)
+                  : state?.kind === "unavailable"
+                    ? msg("开发版本不检查更新")
+                    : msg("尚未检查");
   return (
     <>
       <div className={ROW}>
@@ -258,7 +262,11 @@ export function AboutSettings() {
           <Button variant="primary" size="sm" onClick={update.install}>
             {msg("重启以更新")}
           </Button>
-        ) : update && state?.kind !== "unavailable" ? (
+        ) : update && state?.kind === "available" ? (
+          <Button variant="primary" size="sm" onClick={update.download}>
+            {msg("下载")}
+          </Button>
+        ) : update && state?.kind !== "unavailable" && state?.kind !== "blocked" ? (
           <Button
             variant="secondary"
             size="sm"
@@ -269,6 +277,17 @@ export function AboutSettings() {
           </Button>
         ) : null}
       </div>
+      {update?.host && (
+        <div className={ROW}>
+          <p role="status" className="min-w-0 flex-1 truncate text-[11.5px] text-text-3">
+            {msg(
+              "后台服务仍是 {0}，{1} 个运行中的任务结束后切换到新版本",
+              update.host.version,
+              update.host.liveRuns,
+            )}
+          </p>
+        </div>
+      )}
       {update && state?.kind !== "unavailable" && (
         <div className={ROW}>
           <div className="min-w-0">
