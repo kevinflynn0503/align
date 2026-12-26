@@ -14,8 +14,7 @@ import { reviewGateRefusal } from "./verdict.js";
 const now = () => new Date().toISOString();
 
 export interface ReviewHooks {
-  liveRunCount(agentId: string): number;
-  /** Start `run`'s first turn in `workspace`, now or when the Agent has a free slot. */
+  /** Start `run`'s first turn in `workspace`, now or when the Agent and the repo have a free slot. */
   launch(run: Run, task: Task, agent: Agent, workspace: Workspace): void;
 }
 
@@ -148,9 +147,7 @@ export async function rejectRun(
   // Same worktree, so the same provider session (32 §5.4): the agent
   // continues from where it stopped. A per-turn override on the rejected
   // Run does not carry over; the new Run starts from the Agent's settings.
-  // A busy Agent parks the Run in the queue; its first turn claims the reason.
-  const busy = hooks.liveRunCount(agent.id) >= Math.max(1, agent.maxConcurrent ?? 1);
-  const decided = decide(busy ? "queued" : "started");
+  // A Run without a free slot parks in the queue; its first started turn claims the reason.
   const next = freshRun(
     {
       taskId: run.taskId,
@@ -166,32 +163,54 @@ export async function rejectRun(
   store.emit("runs", [next.id]);
   await deps.setTaskStatus(task.id, "running");
   hooks.launch(next, task, agent, ws);
-  return decided;
+  return decide(store.runs.get(next.id)?.queued ? "queued" : "started");
 }
 
-/**
- * The follow-up for the task's latest rejection that no Run has carried yet,
- * recorded as delivered to `runId` so later Runs do not repeat it.
- */
-export function claimRejection(deps: EngineDeps, taskId: string, runId: string): string | null {
-  const { store } = deps;
-  const latest = [...store.reviews.values()]
+/** The task's latest rejection when its reason has not reached a started turn yet. */
+function undelivered(deps: EngineDeps, taskId: string): Review | null {
+  const latest = [...deps.store.reviews.values()]
     .filter((r) => r.taskId === taskId && r.decidedAt)
     .sort((a, b) => (a.decidedAt ?? "").localeCompare(b.decidedAt ?? ""))
     .at(-1);
-  if (
-    !latest ||
-    latest.decision !== "rejected" ||
-    !latest.rejectReason ||
-    !latest.rejectDelivery ||
-    latest.rejectDeliveredTo
-  )
-    return null;
-  store.reviews.set(latest.runId, {
-    ...latest,
-    rejectDelivery: "delivered",
-    rejectDeliveredTo: runId,
-  });
-  store.emit("reviews", [latest.runId]);
-  return hostText(deps.project().language).events.rejectFollowUp(latest.rejectReason);
+  return latest?.decision === "rejected" &&
+    latest.rejectReason &&
+    latest.rejectDelivery &&
+    !latest.rejectDeliveredTo
+    ? latest
+    : null;
+}
+
+/**
+ * The follow-up for the task's latest rejection that no started turn has carried yet.
+ * `commit` records it as delivered to `runId` once the daemon reports the turn started;
+ * a Run that ends before that leaves the reason for the next Run.
+ */
+export function claimRejection(
+  deps: EngineDeps,
+  taskId: string,
+  runId: string,
+): { readonly text: string; readonly commit: () => void } | null {
+  const pending = undelivered(deps, taskId);
+  if (!pending?.rejectReason) return null;
+  return {
+    text: hostText(deps.project().language).events.rejectFollowUp(pending.rejectReason),
+    commit: () => {
+      const current = deps.store.reviews.get(pending.runId);
+      if (!current || current.rejectDeliveredTo || current.decidedAt !== pending.decidedAt) return;
+      deps.store.reviews.set(pending.runId, {
+        ...current,
+        rejectDelivery: "delivered",
+        rejectDeliveredTo: runId,
+      });
+      deps.store.emit("reviews", [pending.runId]);
+    },
+  };
+}
+
+/** A task's Run ended before its turn started: the reason waits for the next Run. */
+export function releaseRejection(deps: EngineDeps, taskId: string): void {
+  const pending = undelivered(deps, taskId);
+  if (pending?.rejectDelivery !== "started" && pending?.rejectDelivery !== "queued") return;
+  deps.store.reviews.set(pending.runId, { ...pending, rejectDelivery: "waiting" });
+  deps.store.emit("reviews", [pending.runId]);
 }

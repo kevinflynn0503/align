@@ -45,19 +45,161 @@ const pattern = (source: string, replacement: string, flags = "", prose?: string
   replacement,
 });
 
+/** Charcodes of `[A-Za-z0-9_]`, the ASCII word characters of `\b`. */
+const isWord = (c: number) =>
+  (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95;
+/** RE2 `\s`. */
+const isSpace = (c: number) => c === 32 || (c >= 9 && c <= 13 && c !== 11);
+
+const runEnd = (s: string, from: number, inRun: (c: number) => boolean) => {
+  while (from < s.length && inRun(s.charCodeAt(from))) from++;
+  return from;
+};
+
+/** Replace the matches `matchEnd(start)` finds, scanning starts left to right like a global regex. */
+function replaceAt(
+  s: string,
+  starts: (from: number) => number,
+  matchEnd: (start: number) => number,
+  replacement: string,
+): string {
+  let out = "";
+  let last = 0;
+  for (let at = starts(0); at >= 0;) {
+    const end = matchEnd(at);
+    if (end < 0) {
+      at = starts(at + 1);
+      continue;
+    }
+    out += s.slice(last, at) + replacement;
+    last = end;
+    at = starts(end);
+  }
+  return last ? out + s.slice(last) : s;
+}
+
+// The rules below are hand-written matchers for upstream's regexes: RE2 is
+// linear, but a backtracking engine retries each start of a long run, which
+// made a few hundred KB of output take seconds.
+
+/** `-----BEGIN[A-Z\s]*PRIVATE KEY-----.*?-----END[A-Z\s]*PRIVATE KEY-----`: a missing END is searched for once. */
+const PEM_BEGIN = re2(String.raw`-----BEGIN[A-Z\s]*PRIVATE KEY-----`, "y");
+const PEM_END = re2(String.raw`-----END[A-Z\s]*PRIVATE KEY-----`, "g");
+
+function redactPem(s: string): string {
+  let noEnd = false;
+  return replaceAt(
+    s,
+    (from) => (noEnd ? -1 : s.indexOf("-----BEGIN", from)),
+    (at) => {
+      PEM_BEGIN.lastIndex = at;
+      if (!PEM_BEGIN.test(s)) return -1;
+      PEM_END.lastIndex = PEM_BEGIN.lastIndex;
+      const end = PEM_END.exec(s);
+      noEnd = !end;
+      return end ? PEM_END.lastIndex : -1;
+    },
+    "[REDACTED PRIVATE KEY]",
+  );
+}
+
+/**
+ * `\bey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b`. The
+ * class has no dot, so the first two segments are whole runs and every `ey`
+ * in one run shares the same second and third segment, worked out once.
+ */
+const isJwtChar = (c: number) => isWord(c) || c === 45;
+
+function redactJwt(s: string): string {
+  let run = -1;
+  let runTo = -1;
+  let tail = -1;
+  const tailEnd = (dot: number) => {
+    if (s.charCodeAt(dot) !== 46) return -1;
+    const second = dot + 1;
+    const secondEnd = runEnd(s, second, isJwtChar);
+    if (secondEnd - second < 10 || s.charCodeAt(secondEnd) !== 46) return -1;
+    const third = secondEnd + 1;
+    for (let q = runEnd(s, third, isJwtChar); q >= third + 10; q--)
+      if (isWord(s.charCodeAt(q - 1)) !== (q < s.length && isWord(s.charCodeAt(q)))) return q;
+    return -1;
+  };
+  return replaceAt(
+    s,
+    (from) => {
+      for (let at = s.indexOf("ey", from); at >= 0; at = s.indexOf("ey", at + 1))
+        if (at === 0 || !isWord(s.charCodeAt(at - 1))) return at;
+      return -1;
+    },
+    (at) => {
+      const first = at + 2;
+      if (first < run || first > runTo) {
+        run = first;
+        runTo = runEnd(s, first, isJwtChar);
+        tail = tailEnd(runTo);
+      }
+      return runTo - first >= 10 ? tail : -1;
+    },
+    "[REDACTED JWT]",
+  );
+}
+
+/**
+ * `(?i)(?:postgres(?:ql)?|…)://[^:/\s]*:(?<secret>[^@/\s]+(?:/[^@?#\s]*)?|/[^@?#\s]*)@`.
+ * Each part stops at a fixed character, so a start has one possible end; the
+ * path run, which can span many URLs, is measured once.
+ */
+const CONNECTION_SCHEMES = [
+  ...["postgres", "postgresql", "mysql", "mariadb", "mongodb", "mongodb+srv"],
+  ...["redis", "rediss", "amqp", "amqps"],
+];
+const isHostChar = (c: number) => c !== 58 && c !== 47 && !isSpace(c);
+const isUserinfoChar = (c: number) => c !== 64 && c !== 47 && !isSpace(c);
+const isPathChar = (c: number) => c !== 64 && c !== 63 && c !== 35 && !isSpace(c);
+
+function redactConnectionStrings(s: string): string {
+  let sep = -1;
+  let path = -1;
+  let pathTo = -1;
+  const pathEnd = (from: number) => {
+    if (from < path || from > pathTo) [path, pathTo] = [from, runEnd(s, from, isPathChar)];
+    return pathTo;
+  };
+  const at = (i: number) => s.charCodeAt(i);
+  return replaceAt(
+    s,
+    (from) => {
+      for (sep = s.indexOf("://", from); sep >= 0; sep = s.indexOf("://", sep + 1))
+        for (const name of CONNECTION_SCHEMES) {
+          const start = sep - name.length;
+          if (start >= from && s.slice(start, sep).toLowerCase() === name) return start;
+        }
+      return -1;
+    },
+    () => {
+      const host = runEnd(s, sep + 3, isHostChar);
+      if (at(host) !== 58) return -1;
+      const secret = host + 1;
+      let end = at(secret) === 47 ? pathEnd(secret + 1) : runEnd(s, secret, isUserinfoChar);
+      if (end === secret) return -1;
+      if (at(end) === 47) end = at(pathEnd(end + 1)) === 64 ? pathTo : end;
+      return at(end) === 64 ? end + 1 : -1;
+    },
+    "[REDACTED CONNECTION STRING]@",
+  );
+}
+
+type Rule = Pattern | ((s: string) => string);
+
 // Checked in order; first match wins per position.
-const PATTERNS: readonly Pattern[] = [
+const PATTERNS: readonly Rule[] = [
   pattern(String.raw`\bAKIA[0-9A-Z]{16}\b`, "[REDACTED AWS KEY]"),
   pattern(
     String.raw`(?:aws_secret_access_key|secret_?access_?key)\s*[=:]\s*(?<secret>[A-Za-z0-9/+=]{40})`,
     "[REDACTED AWS SECRET]",
     "i",
   ),
-  pattern(
-    String.raw`-----BEGIN[A-Z\s]*PRIVATE KEY-----.*?-----END[A-Z\s]*PRIVATE KEY-----`,
-    "[REDACTED PRIVATE KEY]",
-    "s",
-  ),
+  redactPem,
   pattern(String.raw`\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{36,255}\b`, "[REDACTED GITHUB TOKEN]"),
   pattern(String.raw`\bgithub_pat_[A-Za-z0-9_]{20,255}\b`, "[REDACTED GITHUB TOKEN]"),
   pattern(String.raw`\bsk-ant-[A-Za-z0-9_-]{20,}\b`, "[REDACTED API KEY]"),
@@ -75,21 +217,14 @@ const PATTERNS: readonly Pattern[] = [
     "[REDACTED GOOGLE API KEY]$2",
   ),
   pattern(String.raw`\b(?:sk|rk)_live_[0-9A-Za-z]{16,}\b`, "[REDACTED STRIPE KEY]"),
-  pattern(
-    String.raw`\bey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b`,
-    "[REDACTED JWT]",
-  ),
+  redactJwt,
   pattern(
     String.raw`\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b`,
     "Bearer [REDACTED]",
     "i",
     String.raw`\bBearer[ \t]+[A-Za-z0-9\-._~+/]{20,}=*`,
   ),
-  pattern(
-    String.raw`(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?)://[^:/\s]*:(?<secret>[^@/\s]+(?:/[^@?#\s]*)?|/[^@?#\s]*)@`,
-    "[REDACTED CONNECTION STRING]@",
-    "i",
-  ),
+  redactConnectionStrings,
   pattern(String.raw`(?:\b|(\\[bfnrt]))(?<secret>npm_[0-9A-Za-z]{36})\b`, "$1[REDACTED_NPM_TOKEN]"),
   pattern(
     String.raw`(?:\b|(\\[bfnrt]))(?<secret>hf_(?:[A-Za-z0-9]{34}|[A-Za-z0-9]{40}))\b`,
@@ -152,11 +287,16 @@ interface EnvSyntax {
 }
 
 /**
- * A viewer's line prefix: a listing's number, or a grep path and line number.
- * Upstream's `[^\s:"\\]*[./]` is split at the first `[./]` here: the same
- * language, but linear on a long line without RE2.
+ * A viewer's line prefix after its blanks: a listing's number, or a grep path
+ * and line number; never empty. Upstream's `[^\s:"\\]*[./]` is split at the
+ * first `[./]` here, and the gaps below fold the blanks before a label, and a
+ * missing label, into their own whitespace: the same languages, but adjacent
+ * `\s*[ \t]*\s*` backtracked cubically on a long blank run.
  */
-const LINE_LABEL = String.raw`[ \t]*(?:\d+(?:→|\t|\\+t))?(?:[^\s:"\\./]*[./][^\s:"\\]*[^\s:"\\+-][:-])?(?:\d+[:-])?`;
+const DIGITS_LABEL = String.raw`\d+(?:→|\t|\\+t)`;
+const PATH_LABEL = String.raw`[^\s:"\\./]*[./][^\s:"\\]*[^\s:"\\+-][:-]`;
+const LINE_NUMBER = String.raw`\d+[:-]`;
+const LINE_LABEL = `(?:${DIGITS_LABEL}(?:${PATH_LABEL})?(?:${LINE_NUMBER})?|${PATH_LABEL}(?:${LINE_NUMBER})?|${LINE_NUMBER})`;
 
 /** Syntaxes for text encoded as a JSON string `depth` times. */
 function envSyntaxes(depth: number): EnvSyntax[] {
@@ -178,14 +318,14 @@ function envSyntaxes(depth: number): EnvSyntax[] {
   const word = char(String.raw`\s`) + "*";
   const plain = String.raw`((?:[^\s'"\\#|>]|${backslash})${word}(?:[ \t]+${char(String.raw`\s#`)}${word})*)`;
   const gap = (source: string) => re2(`^${source}$`);
-  const comma = `${space},${space}${LINE_LABEL}[+-]?${space}`;
-  const line = String.raw`[ \t]*(?:#${char(String.raw`\r\n`)}*)?${newline}${LINE_LABEL}`;
+  const comma = `${space},${space}(?:${LINE_LABEL}[+-]?${space}|[+-]${space})?`;
+  const line = String.raw`[ \t]*(?:#${char(String.raw`\r\n`)}*)?${newline}[ \t]*`;
   return [
     {
       field: re2(`(${quote}(name|value)${quote}${space}:${space}${quoted})`, "gd"),
       toValue: gap(comma),
       toName: gap(comma),
-      toChanged: gap(`${space},?${space}${LINE_LABEL}\\+${space}`),
+      toChanged: gap(`${space}(?:,${space})?(?:${LINE_LABEL})?\\+${space}`),
     },
     {
       // `(?<![^\n])` is RE2's `(?m:^)`.
@@ -193,9 +333,11 @@ function envSyntaxes(depth: number): EnvSyntax[] {
         String.raw`(?:(?<![^\n])|[^\w.\\-]|\\[nt])[+-]?((?:${quote}|')?(name|value)(?:${quote}|')?[ \t]*:[ \t]*(?:${quoted}|'((?:${char(String.raw`'\r\n`)}|'')*)'|${plain}))`,
         "gd",
       ),
-      toValue: gap(String.raw`${line}(?:\+?[ \t]*|-(?:[ \t]{2,})?)`),
-      toName: gap(String.raw`${line}(?:\+?[ \t]*|-)`),
-      toChanged: gap(String.raw`${line}\+[ \t]*`),
+      toValue: gap(
+        String.raw`${line}(?:${LINE_LABEL}(?:\+?[ \t]*|-(?:[ \t]{2,})?)|\+[ \t]*|-(?:[ \t]{2,})?)?`,
+      ),
+      toName: gap(String.raw`${line}(?:${LINE_LABEL}(?:\+?[ \t]*|-)|\+[ \t]*|-)?`),
+      toChanged: gap(String.raw`${line}(?:${LINE_LABEL})?\+[ \t]*`),
     },
   ];
 }
@@ -398,7 +540,9 @@ function textHidesSecret(b: Buffer, depth: number, prose: boolean): boolean {
 
 /** Upstream `redactText`: Text when `prose` is false, Prose when true. */
 function scan(s: string, depth: number, prose: boolean): string {
-  for (const p of PATTERNS) s = s.replace(prose && p.prose ? p.prose : p.re, p.replacement);
+  for (const p of PATTERNS)
+    s =
+      typeof p === "function" ? p(s) : s.replace(prose && p.prose ? p.prose : p.re, p.replacement);
   s = envPairs(s);
   s = prose ? maskProseAssignments(s) : maskAssignments(s);
   if (depth >= MAX_BASE64_DEPTH) return s;
@@ -436,24 +580,94 @@ function redactInputValue(v: unknown, depth: number): unknown {
 
 /** Align-only: values that are not secret-shaped but must not enter a diagnostic. */
 const DIAGNOSTIC_PATTERNS: readonly (readonly [RegExp, string])[] = [
-  [
-    /("(?:userToken|token|secret|password|apiKey|privateKey|authorization|cookie|prompt|session(?:Id)?)"\s*:\s*)"(?:\\.|[^"])*"/gi,
-    '$1"[REDACTED]"',
-  ],
   [/(\bprompt\s*[=:]\s*)[\s\S]*/i, "$1[REDACTED]"],
   [/([?&](?:token|secret|password|api[_-]?key|authorization|session)=)[^&#\s]+/gi, "$1[REDACTED]"],
   [/(\bcookie\s*:\s*)[^\r\n]+/gi, "$1[REDACTED]"],
 ];
 
-/** After the vendored table, so `Authorization: Bearer x` loses the bearer value, not just the word. */
-const DIAGNOSTIC_ASSIGNMENTS: readonly (readonly [RegExp, string])[] = [
-  [
-    /((?:[A-Z][A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|API_KEY)|userToken|api[_-]?key|private[_-]?key|x-align-token|authorization|session(?:Id)?)\s*[=:]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,
-    "$1[REDACTED]",
-  ],
-];
-
 const MARK = "[REDACTED]";
+
+const DIAGNOSTIC_KEY =
+  /("(?:userToken|token|secret|password|apiKey|privateKey|authorization|cookie|prompt|session(?:Id)?)"\s*:\s*)"/gi;
+const isLineTerminator = (c: number) => c === 10 || c === 13 || c === 0x2028 || c === 0x2029;
+
+/**
+ * `KEY"(?:\\.|[^"])*"` → `KEY"[REDACTED]"`. Both branches take a backslash,
+ * so the regex backtracks exponentially on an unclosed string; `close[i]` is
+ * where its first-found closing quote lies when the string body starts at `i`.
+ */
+function maskDiagnosticKeys(s: string): string {
+  let close: Int32Array | undefined;
+  const closing = () => {
+    const ends = new Int32Array(s.length + 2).fill(-1);
+    for (let i = s.length - 1; i >= 0; i--) {
+      const c = s.charCodeAt(i);
+      if (c === 34) ends[i] = i + 1;
+      else {
+        const escaped =
+          c === 92 && i + 1 < s.length && !isLineTerminator(s.charCodeAt(i + 1))
+            ? ends[i + 2]!
+            : -1;
+        ends[i] = escaped >= 0 ? escaped : ends[i + 1]!;
+      }
+    }
+    return ends;
+  };
+  let out = "";
+  let last = 0;
+  DIAGNOSTIC_KEY.lastIndex = 0;
+  for (let m; (m = DIAGNOSTIC_KEY.exec(s));) {
+    close ??= closing();
+    const end = close[DIAGNOSTIC_KEY.lastIndex]!;
+    if (end < 0) {
+      DIAGNOSTIC_KEY.lastIndex = m.index + 1;
+      continue;
+    }
+    out += s.slice(last, m.index) + m[1] + `"${MARK}"`;
+    last = DIAGNOSTIC_KEY.lastIndex = end;
+  }
+  return out + s.slice(last);
+}
+
+const DIAGNOSTIC_NAME =
+  /^(?:[A-Z][A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|API_KEY)|userToken|api[_-]?key|private[_-]?key|x-align-token|authorization|session(?:Id)?)$/i;
+const DIAGNOSTIC_FIXED_NAME_LENGTHS = [6, 7, 9, 10, 11, 13];
+const DIAGNOSTIC_VALUE = /(\s*[=:]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/y;
+const isNameChar = (c: number) => isWord(c) || c === 45;
+const isLetter = (c: number) => (c | 32) >= 97 && (c | 32) <= 122;
+
+/**
+ * `(DIAGNOSTIC_NAME\s*[=:]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)` → `$1[REDACTED]`,
+ * after the vendored table, so `Authorization: Bearer x` loses the bearer value,
+ * not just the word. A name has no `\b` and ends where its run of name
+ * characters does, so each run is checked once at the few starts that can match.
+ */
+function maskDiagnosticAssignments(s: string): string {
+  let out = "";
+  let last = 0;
+  for (let i = 0; i < s.length;) {
+    if (!isNameChar(s.charCodeAt(i))) {
+      i++;
+      continue;
+    }
+    const run = i;
+    const end = (i = runEnd(s, i, isNameChar));
+    let letter = end;
+    while (letter > run && s.charCodeAt(letter - 1) !== 45) letter--;
+    while (letter < end && !isLetter(s.charCodeAt(letter))) letter++;
+    const from = [letter, ...DIAGNOSTIC_FIXED_NAME_LENGTHS.map((n) => end - n)]
+      .filter((p) => p >= run)
+      .sort((a, b) => a - b)
+      .find((p) => DIAGNOSTIC_NAME.test(s.slice(p, end)));
+    if (from === undefined) continue;
+    DIAGNOSTIC_VALUE.lastIndex = end;
+    const value = DIAGNOSTIC_VALUE.exec(s);
+    if (!value) continue;
+    out += s.slice(last, end) + value[1] + MARK;
+    last = i = DIAGNOSTIC_VALUE.lastIndex;
+  }
+  return out + s.slice(last);
+}
 
 /** Replace exact secret values (raw and JSON-escaped), longest first so a prefix cannot survive. */
 export function redactCanaries(text: string, canaries: readonly string[]): string {
@@ -485,8 +699,8 @@ export function redactInput(value: unknown, canaries: readonly string[] = []): u
 /** Process/RPC diagnostics: everything `redactText` does, plus prompt/cookie/session values. */
 export function redactDiagnosticText(value: unknown, canaries: readonly string[] = []): string {
   const text = value instanceof Error ? value.message : String(value);
-  const early = scrub(redactCanaries(text, canaries), DIAGNOSTIC_PATTERNS);
-  return scrub(redactText(early, canaries), DIAGNOSTIC_ASSIGNMENTS);
+  const early = scrub(maskDiagnosticKeys(redactCanaries(text, canaries)), DIAGNOSTIC_PATTERNS);
+  return maskDiagnosticAssignments(redactText(early, canaries));
 }
 
 /** Display/diagnostic structures after protocol parsing; never mutate wire JSON or identifiers in transit. */

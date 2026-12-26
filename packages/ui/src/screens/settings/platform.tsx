@@ -233,7 +233,9 @@ export function AboutSettings() {
             : state?.kind === "downloading"
               ? msg("正在下载 {0}（{1}%）", state.version, state.percent)
               : state?.kind === "ready"
-                ? msg("新版本 {0} 已下载，重启后生效", state.version)
+                ? !update?.auto && state.installsOnQuit
+                  ? msg("新版本 {0} 已交给系统安装，下次退出 Align 时生效", state.version)
+                  : msg("新版本 {0} 已下载，重启后生效", state.version)
                 : state?.kind === "error"
                   ? msg("检查失败：{0}", state.message)
                   : state?.kind === "unavailable"

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { redactInput, redactProse, redactText } from "./redact.js";
+import { redactDiagnosticText, redactInput, redactProse, redactText } from "./redact.js";
 
 // Cases follow upstream server/pkg/redact tests at v0.17.4. Fixtures are split
 // so no complete credential sits in the source.
@@ -134,4 +134,66 @@ test("exact secret values are replaced before the patterns", () => {
   expect(redactInput({ note: "plain-canary-value-1" }, ["plain-canary-value-1"])).toEqual({
     note: "[REDACTED]",
   });
+});
+
+// Expected values are upstream Go's output for the same input.
+test("rules without a plain regex keep upstream's matches", () => {
+  const jwt = asm("eyJ", "abcdefghij.abcdefghij.abcdefghij");
+  const cases: readonly (readonly [string, string])[] = [
+    [
+      asm("postgres://u:", "p/w@h postgresql://u:x@h"),
+      "[REDACTED CONNECTION STRING]@h ".repeat(2).trim(),
+    ],
+    [
+      asm("MONGODB+SRV://:", "/p@ss@h,mysql://h:1/db?u=a@b"),
+      "[REDACTED CONNECTION STRING]@ss@h,mysql://h:1/db?u=a@b",
+    ],
+    [asm("redis://a:", "b@c@d"), "[REDACTED CONNECTION STRING]@c@d"],
+    [`${jwt}-${jwt}`, "[REDACTED JWT].abcdefghij.abcdefghij"],
+    [`x-${jwt}--`, "x-[REDACTED JWT]--"],
+    [
+      asm("-----BEGIN PRIVATE ", "KEY-----a-----END PRIVATE KEY-----END PRIVATE KEY-----"),
+      "[REDACTED PRIVATE KEY]END PRIVATE KEY-----",
+    ],
+    [
+      '{"name": "API_TOKEN",   \n  "value": "abc"}',
+      '{"name": "API_TOKEN",   \n  "value": "[REDACTED CREDENTIAL]"}',
+    ],
+    [
+      "- name: API_TOKEN\n12→    value: abc",
+      "- name: API_TOKEN\n12→    value: [REDACTED CREDENTIAL]",
+    ],
+  ];
+  for (const [text, want] of cases) expect(redactText(text)).toBe(want);
+});
+
+test("long single-line output is redacted in linear time", () => {
+  const urls = Array.from({ length: 8000 }, (_, i) => ({
+    url: `postgres://db-${i}.internal:5432/app_${i}`,
+  }));
+  const slow = [
+    Array.from({ length: 30000 }, (_, i) => `key-eyebrow-${i}`).join("-"),
+    "-ey".repeat(100_000),
+    JSON.stringify(urls),
+    "postgres://a:".repeat(50_000),
+    `"name": "API_TOKEN",${" ".repeat(100_000)}x"value": "abc"`,
+  ];
+  const secret = asm(
+    " rediss://:",
+    "Pa55word",
+    "@cache ",
+    "eyJ",
+    "hbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.abcdefghijklm",
+  );
+  for (const text of slow) {
+    const started = performance.now();
+    const got = redactText(text + secret);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(got).toBe(`${text} [REDACTED CONNECTION STRING]@cache [REDACTED JWT]`);
+  }
+  for (const text of [`{"prompt": "C:${"\\a".repeat(5000)}`, "a".repeat(200_000) + "=x"]) {
+    const started = performance.now();
+    redactDiagnosticText(text);
+    expect(performance.now() - started).toBeLessThan(1500);
+  }
 });

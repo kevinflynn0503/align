@@ -72,9 +72,14 @@ const unloadGuard = new UnloadGuard({
   ask: async (contentsId, kind) =>
     process.env.ALIGN_BACKGROUND !== "1" && confirmLeaveUnsaved(windowOf(contentsId), kind),
   repeat: (kind, contentsId) => {
-    if (kind === "update") updates?.installNow();
-    else if (kind === "quit") app.quit();
-    else windowOf(contentsId)?.close();
+    if (kind === "update") return updates?.installNow() ?? false;
+    if (kind === "quit") {
+      app.quit();
+      return true;
+    }
+    const win = windowOf(contentsId);
+    win?.close();
+    return Boolean(win);
   },
 });
 
@@ -243,7 +248,7 @@ function createWindow(state: WindowState, mode: WindowMode = "workbench"): Brows
   });
   windowModes.set(win.id, mode);
   const contentsId = win.webContents.id;
-  win.on("close", () => unloadGuard.intend("close"));
+  win.on("close", () => unloadGuard.intend("close", contentsId));
   win.webContents.on("will-prevent-unload", (event) => {
     if (unloadGuard.refused(contentsId)) event.preventDefault();
   });
@@ -470,7 +475,10 @@ app.whenReady().then(async () => {
   await loadDesktopSettings();
   const placement = await offerMoveToApplications();
   if (placement === "moved") return;
-  updates = setupUpdates(beforeUpdateInstall);
+  updates = setupUpdates(beforeUpdateInstall, (state) => {
+    // A restart that failed is over; a later close or quit must not be taken for it.
+    if (state.kind === "error" || state.kind === "blocked") unloadGuard.cancel();
+  });
   if (placement === "blocked") updates.block();
   stopHostWithApp = await stopHostOnQuit();
   const first = createWindow(

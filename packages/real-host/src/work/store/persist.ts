@@ -32,6 +32,14 @@ export interface ProviderSession {
   readonly workDir: string | null;
 }
 
+/** Every live Run ends with the Host, so a reason still marked as on its way waits for the next Run. */
+function restartedDelivery(review: Review): Review {
+  return (review.rejectDelivery === "started" || review.rejectDelivery === "queued") &&
+    !review.rejectDeliveredTo
+    ? { ...review, rejectDelivery: "waiting" }
+    : review;
+}
+
 export function sessionKey(agentId: string, workspaceId: string, runtimeId: string): string {
   return `${agentId}\u0000${workspaceId}\u0000${runtimeId}`;
 }
@@ -211,21 +219,23 @@ export class StateDb {
 
   // ── reviews ──────────────────────────────────────────────────────────
   reviews(): Review[] {
-    return this.#all("SELECT * FROM review").map((r) => ({
-      runId: text(r.run_id),
-      taskId: text(r.task_id),
-      files: JSON.parse(text(r.files)) as FileDiff[],
-      checks: JSON.parse(text(r.checks)) as CheckResult[],
-      decision: text(r.decision) as Review["decision"],
-      rejectReason: nullable(r.reason),
-      decidedAt: nullable(r.decided_at),
-      ...(r.verification
-        ? (JSON.parse(text(r.verification)) as Pick<
-            Review,
-            "version" | "mergedCommit" | "cleanupError" | "rejectDelivery" | "rejectDeliveredTo"
-          >)
-        : {}),
-    }));
+    return this.#all("SELECT * FROM review").map((r) =>
+      restartedDelivery({
+        runId: text(r.run_id),
+        taskId: text(r.task_id),
+        files: JSON.parse(text(r.files)) as FileDiff[],
+        checks: JSON.parse(text(r.checks)) as CheckResult[],
+        decision: text(r.decision) as Review["decision"],
+        rejectReason: nullable(r.reason),
+        decidedAt: nullable(r.decided_at),
+        ...(r.verification
+          ? (JSON.parse(text(r.verification)) as Pick<
+              Review,
+              "version" | "mergedCommit" | "cleanupError" | "rejectDelivery" | "rejectDeliveredTo"
+            >)
+          : {}),
+      }),
+    );
   }
 
   saveReview(review: Review): void {

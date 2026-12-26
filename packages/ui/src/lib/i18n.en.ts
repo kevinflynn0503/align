@@ -1919,6 +1919,8 @@ export const EN: { [zh: string]: string } = {
   "原因已记下，执行者空闲后带着它开始": "Reason recorded; the executor starts with it when free",
   "原因已记下，任务下次执行时交给执行者": "Reason recorded; the task's next run gets it",
   下载: "Download",
+  "新版本 {0} 已交给系统安装，下次退出 Align 时生效":
+    "Version {0} is handed to macOS and installs the next time Align quits",
   "有新版本 {0}，点击下载后可重启更新":
     "Version {0} is available; download it, then restart to update",
   "更新需要先把 Align 移到“应用程序”文件夹，再重新打开":

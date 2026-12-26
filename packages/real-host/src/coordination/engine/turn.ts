@@ -39,6 +39,8 @@ export interface TurnRequest {
   readonly files?: readonly SavedAttachment[] | undefined;
   /** Called for every event the session streams; feeds the inactivity watchdog. */
   readonly onActivity?: (() => void) | undefined;
+  /** Called once the daemon reports it began the turn, i.e. the CLI gets the prompt. */
+  readonly onStarted?: (() => void) | undefined;
 }
 
 const now = () => new Date().toISOString();
@@ -151,6 +153,7 @@ export async function takeTurn(
         },
         (streamed) => {
           request.onActivity?.();
+          if (streamed.kind === "turn" && streamed.phase === "started") request.onStarted?.();
           const event = redactEvent(streamed, secrets);
           store.push(run.id, event);
           // Only the closing half of a call counts, or every file would count twice.

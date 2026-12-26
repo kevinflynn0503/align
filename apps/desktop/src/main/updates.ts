@@ -37,8 +37,8 @@ export function publishPendingHost(pending: PendingHost | null): void {
 }
 
 export interface Updates {
-  /** Restart into the downloaded version now, without asking again. */
-  installNow(): void;
+  /** Restart into the downloaded version now, without asking again; false when there is none. */
+  installNow(): boolean;
   /** Updates cannot work from where the app runs; say so instead of trying. */
   block(): void;
 }
@@ -47,11 +47,17 @@ export interface Updates {
  * `beforeInstall` runs when 重启以更新 is clicked and may decline (the person chose later);
  * it is where unsaved pages and live Runs get their say.
  */
-export function setupUpdates(beforeInstall: (sender: Electron.WebContents) => Promise<boolean>) {
+export function setupUpdates(
+  beforeInstall: (sender: Electron.WebContents) => Promise<boolean>,
+  onState: (state: UpdateState) => void = () => undefined,
+) {
   const { autoUpdater } = electronUpdater;
   const updates = new UpdateController(autoUpdater, {
     auto: () => desktopSettings().autoUpdate,
-    publish: (state) => broadcast("desktop:update:state", state),
+    publish: (state) => {
+      onState(state);
+      broadcast("desktop:update:state", state);
+    },
     unavailable,
   });
 

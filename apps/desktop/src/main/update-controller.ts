@@ -5,7 +5,8 @@ export type UpdateState =
   | { kind: "latest"; checkedAt: string }
   | { kind: "available"; version: string }
   | { kind: "downloading"; version: string; percent: number }
-  | { kind: "ready"; version: string; notes: string }
+  /** `installsOnQuit`: the download is handed over and the next quit installs it, whatever the setting. */
+  | { kind: "ready"; version: string; notes: string; installsOnQuit: boolean }
   | { kind: "error"; message: string }
   | { kind: "blocked"; reason: "applications" }
   | { kind: "unavailable"; reason: string };
@@ -36,6 +37,12 @@ const notesText = (notes: unknown): string =>
 export class UpdateController {
   #state: UpdateState = { kind: "idle" };
   #blocked = false;
+  /*
+   * On macOS electron-updater hands a finished download to Squirrel at once when it installs on
+   * quit (and on 重启以更新). Squirrel then installs it at the next quit, and nothing can take it
+   * back, so turning 自动更新 off afterwards only changes what the person is told.
+   */
+  #handedOver = false;
 
   constructor(
     private readonly updater: Updater,
@@ -43,6 +50,7 @@ export class UpdateController {
       auto(): boolean;
       publish(state: UpdateState): void;
       unavailable(): string | null;
+      platform?: string;
     },
   ) {
     this.applyAuto(deps.auto());
@@ -62,9 +70,15 @@ export class UpdateController {
       if (this.#state.kind === "downloading")
         this.#publish({ ...this.#state, percent: Math.round(progress.percent) });
     });
-    on("update-downloaded", (info: { version: string; releaseNotes?: unknown }) =>
-      this.#publish({ kind: "ready", version: info.version, notes: notesText(info.releaseNotes) }),
-    );
+    on("update-downloaded", (info: { version: string; releaseNotes?: unknown }) => {
+      if (this.#mac() && updater.autoInstallOnAppQuit) this.#handedOver = true;
+      this.#publish({
+        kind: "ready",
+        version: info.version,
+        notes: notesText(info.releaseNotes),
+        installsOnQuit: this.#installsOnQuit(),
+      });
+    });
     on("error", (error: Error) => this.#fail(error));
     const reason = deps.unavailable();
     if (reason) this.#state = { kind: "unavailable", reason };
@@ -77,6 +91,8 @@ export class UpdateController {
   applyAuto(on: boolean): void {
     this.updater.autoDownload = on;
     this.updater.autoInstallOnAppQuit = on;
+    if (this.#state.kind === "ready")
+      this.#publish({ ...this.#state, installsOnQuit: this.#installsOnQuit() });
   }
 
   /** The app runs from a place Squirrel cannot replace (a disk image, App Translocation). */
@@ -101,8 +117,22 @@ export class UpdateController {
     return this.#state;
   }
 
-  install(): void {
-    if (this.#state.kind === "ready") this.updater.quitAndInstall();
+  /** False when there is no downloaded update to install. */
+  install(): boolean {
+    if (this.#state.kind !== "ready") return false;
+    if (this.#mac()) this.#handedOver = true;
+    // If a page keeps the app open (the person stays to save), the next quit still installs.
+    this.#publish({ ...this.#state, installsOnQuit: this.#installsOnQuit() });
+    this.updater.quitAndInstall();
+    return true;
+  }
+
+  #mac(): boolean {
+    return (this.deps.platform ?? process.platform) === "darwin";
+  }
+
+  #installsOnQuit(): boolean {
+    return this.#handedOver || this.updater.autoInstallOnAppQuit;
   }
 
   #fail(error: unknown): void {

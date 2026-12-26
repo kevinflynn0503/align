@@ -45,7 +45,7 @@ export type UpdateState =
   | { kind: "latest"; checkedAt: string }
   | { kind: "available"; version: string }
   | { kind: "downloading"; version: string; percent: number }
-  | { kind: "ready"; version: string; notes: string }
+  | { kind: "ready"; version: string; notes: string; installsOnQuit?: boolean }
   | { kind: "error"; message: string }
   | { kind: "blocked"; reason: "applications" }
   | { kind: "unavailable"; reason: string };

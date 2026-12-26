@@ -25,6 +25,7 @@ function fixture() {
     runs,
     events: new Map(),
     workspaces: new Map(),
+    reviews: new Map(),
     push: vi.fn(),
     emit: vi.fn(),
     onEvent: () => () => undefined,
