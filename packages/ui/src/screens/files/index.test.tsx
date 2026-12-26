@@ -274,7 +274,9 @@ describe("what the screen offers", () => {
     );
     expect(writes).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "查看源码" }));
-    await screen.findByText("<h1>登录</h1>");
+    // Leaving the preview closes it on the Host, switches views and reads the file: on a loaded
+    // CI runner that chain can exceed the default 1 s lookup.
+    await screen.findByText("<h1>登录</h1>", undefined, { timeout: 5_000 });
     expect(screen.queryByRole("radio", { name: "编辑" })).toBeNull();
     // Only the left context directory filter input exists; source viewer itself is read-only.
     expect(
