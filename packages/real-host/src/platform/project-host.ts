@@ -2,7 +2,7 @@ import { homedir } from "node:os";
 import { resolveAgentEnvironment } from "../runtime/agent-environment.js";
 import { areaChain } from "@align/contracts";
 import type { ExecutionAssignee, ProjectPerson, ProjectPersonUpdateInput } from "@align/contracts";
-import { resolvePlanning, sameAssignee } from "@align/contracts";
+import { boardTaskChanges, resolvePlanning, sameAssignee } from "@align/contracts";
 import { ProjectPeople } from "../work/people.js";
 import { NativeSkills } from "../coordination/skill/native.js";
 import { withWorkWrite } from "../work/files/write-queue.js";
@@ -17,6 +17,7 @@ import type {
 } from "@align/contracts";
 import type { AgentActivityQuery, AgentActivityHistoryQuery } from "@align/contracts";
 import { McpRegistry } from "../coordination/mcp/registry.js";
+import { importChunk } from "../work/lazy-chunk.js";
 import { checkMcp, checkMcpSpec } from "../coordination/mcp/probe.js";
 import { resolveAgentMcp, validateAgentMcp } from "../coordination/mcp/configuration.js";
 import type { McpServerInput, McpTarget, AgentMcpConfig } from "@align/contracts";
@@ -735,7 +736,7 @@ export class ProjectHost {
   async #setTaskStatus(id: string, status: Task["status"]): Promise<void> {
     // A Run settling after `close()` has no project left to write into.
     if (this.#closed) return;
-    await this.#write(() => this.#files.updateTask(id, { status }), TREE);
+    await this.updateTask(id, { status });
   }
 
   // ── reads ────────────────────────────────────────────────────────────
@@ -1000,8 +1001,34 @@ export class ProjectHost {
   };
 
   // ── tasks, areas, agents, record tables & annotations ────────────────
+  async #recordTask(previous: Task | undefined, task: Task): Promise<Task> {
+    // Only committed work changes, never a Run outcome or an agent's self-report.
+    if (
+      previous &&
+      previous.status === task.status &&
+      previous.workState === task.workState &&
+      sameAssignee(previous.assignee, task.assignee) &&
+      previous.areaId === task.areaId
+    )
+      return task;
+    try {
+      for (const change of boardTaskChanges(previous, task, await this.areas(), this.#project)) {
+        this.#store.postBoardEntry(change.post, change.transition);
+      }
+    } catch (error) {
+      if (!this.#closed) console.warn("Could not record task change on the blackboard", error);
+    }
+    return task;
+  }
+
   createTask = (input: TaskInput): Promise<Task> =>
-    this.#write(() => this.#files.createTask(input), TREE);
+    this.#write(
+      () =>
+        withWorkWrite(this.repoRoot, async () =>
+          this.#recordTask(undefined, await this.#files.createTask(input)),
+        ),
+      TREE,
+    );
   deleteTask = (id: string, options?: { readonly withContents?: boolean }): Promise<void> =>
     this.#write(async () => {
       if (options?.withContents) await this.#refuseLiveRunsInside(id);
@@ -1030,7 +1057,7 @@ export class ProjectHost {
             [...this.#store.runs.values()].some((r) => r.taskId === id && this.#engine.isLive(r))
           )
             throw new Error("TASK_HAS_LIVE_RUNS");
-          return this.#files.updateTask(id, patch);
+          return this.#recordTask(current, await this.#files.updateTask(id, patch));
         }),
       TREE,
     );
@@ -1042,7 +1069,10 @@ export class ProjectHost {
   };
   runtimeMcp = async (input: import("@align/contracts").RuntimeMcpInput) => {
     this.#expectRepoRoot(input.expectedRepoRoot);
-    const { discoverRuntimeMcp } = await import("../coordination/mcp/discovery.js");
+    const { discoverRuntimeMcp } = await importChunk(
+      () => import("../coordination/mcp/discovery.js"),
+      this.#project.language,
+    );
     return discoverRuntimeMcp(this.repoRoot, input, this.#options.runtimes.driver);
   };
   mcpServers = () => new McpRegistry(this.repoRoot).list();

@@ -5,7 +5,7 @@ Original code authored for Align is licensed under the Apache License, Version 2
 (reproduced below).
 
 Third-Party & Vendored Components:
-- `third_party/multica/49aeaac259a17c95465cab7f9924a63d52951a42/` (the unmodified
+- `third_party/multica/62f74502cde24882c5cced6ee8d96310112c1274/` (the unmodified
   Multica source) and `third_party/multica/patches/` (Align's modifications,
   recorded in `third_party/multica/PATCHES.md`), built together as the
   `align-runtime` binary Align runs, are governed by the complete Multica License

@@ -115,3 +115,41 @@ it("answers a request that makes a handler throw instead of crashing the Host", 
   expect(res.status).toBe(500);
   expect((await daemon("workspaces")).status).toBe(200);
 });
+
+type Ack = { runtime_id: string; status: string; pending_model_list?: { id: string } };
+const beat = async (ids: string[]) =>
+  ((await daemon("heartbeat", { runtime_ids: ids })).body as { runtimes: Ack[] }).runtimes;
+const register = async (type: string) =>
+  (
+    (await daemon("register", { daemon_id: "d", runtimes: [{ type, version: "1" }] })).body as {
+      runtimes: { id: string }[];
+    }
+  ).runtimes[0]!.id;
+
+it("answers a batch heartbeat once per runtime, and tells the daemon a stranger is gone", async () => {
+  const id = await register("claude");
+  const acks = await beat([id, "stale", id]);
+  expect(acks.map((a) => [a.runtime_id, a.status])).toEqual([
+    [id, "ok"],
+    ["stale", "runtime_gone"],
+  ]);
+  expect(acks[0]!.pending_model_list).toBeDefined();
+});
+
+it("asks again for a model list that came back empty, and keeps the one that arrives", async () => {
+  const id = await register("kiro");
+  const models = hub.withModels("kiro", 10_000);
+  await beat([id]);
+  await daemon(`runtimes/${id}/models/x/result`, { status: "completed", models: [] });
+  await expect.poll(async () => (await beat([id]))[0]!.pending_model_list).toBeDefined();
+  const result = { status: "completed", supported: true, models: [{ id: "auto" }] };
+  await daemon(`runtimes/${id}/models/x/result`, result);
+  expect((await models)?.models).toEqual([{ id: "auto" }]);
+});
+
+it("confirms process cleanup with no fence to lift, before and after the run ends", async () => {
+  await claimed("t4", recorder().handlers);
+  expect((await daemon("tasks/t4/process-cleanup-confirmed")).body).toEqual({ confirmed: false });
+  await daemon("tasks/t4/complete", { output: "done" });
+  expect((await daemon("tasks/t4/process-cleanup-confirmed")).body).toEqual({ confirmed: false });
+});

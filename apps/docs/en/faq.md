@@ -3,7 +3,13 @@
 ## Install and launch
 
 **macOS says it cannot verify the developer and will not open.**
-The current build is ad-hoc signed and not notarized. In Applications, right-click Align, choose Open, and confirm once more. You only need to do it once.
+The official installer from Releases is signed with a Developer ID and notarized by Apple, so it normally opens directly. If you still see the prompt, check that you downloaded `Align-mac-arm64.dmg` and that the file is intact. An app you build locally with `package:dir` is only ad-hoc signed and not notarized: in Applications, right-click Align, choose Open, and confirm once more. You only need to do it once.
+
+**Is there an Intel Mac version?**
+No. Only Apple Silicon (arm64) is built.
+
+**In-app updates do not apply.**
+In-app updates need Align to be in the Applications folder. Running it from the mounted DMG cannot update; drag it to Applications first.
 
 **Is there a Windows version?**
 Coming soon. The packaging config has an NSIS target, but nothing is released yet.

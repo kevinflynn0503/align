@@ -1,4 +1,4 @@
-import { IconAlertTriangle, IconUser } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowUp, IconArrowDown, IconUser } from "@tabler/icons-react";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { AgentAvatar } from "../primitives.js";
@@ -19,7 +19,7 @@ import {
 } from "../../store.js";
 import { workIsClosed } from "../../store/work-types.js";
 import { ActionRail } from "./action-rail.js";
-import { BoardEntryCard, boardKindLabel } from "./board-entry-card.js";
+import { BoardTimeline, boardKindLabel } from "./board-entry-card.js";
 import { useBoardScope } from "./scope.js";
 
 /*
@@ -31,7 +31,13 @@ import { useBoardScope } from "./scope.js";
 
 type RecordKind = Exclude<BoardEntryKind, "progress">;
 type RecordFilter = "all" | RecordKind;
-const RECORD_KINDS: readonly RecordKind[] = ["blocker", "handoff", "decision", "digest"];
+const RECORD_KINDS: readonly RecordKind[] = [
+  "handoff",
+  "completed",
+  "decision",
+  "blocker",
+  "digest",
+];
 
 function pathsOverlap(a: string, b: string): boolean {
   const norm = (value: string) =>
@@ -197,15 +203,17 @@ function StatusLine({ runs }: { runs: readonly LiveRunEntry[] }) {
 export function BlackboardFeed({
   scopeType = "channel",
   scopeId,
+  floatingComposer = false,
 }: {
   scopeType?: BoardScopeType;
   scopeId: string;
-  channelTitle?: string;
+  floatingComposer?: boolean;
 }) {
   const s = useStore();
   const scope = useBoardScope(scopeType, scopeId);
-  const { entries } = useBoardEntries({ scopeType, scopeId });
+  const { entries } = useBoardEntries({ scopeType, scopeId, excludeProgress: true, limit: 100 });
   const claims = useBoardClaims(scopeType === "channel" ? scopeId : undefined);
+  const [reverse, setReverse] = useState(false);
   const [filter, setFilter] = useState<RecordFilter>("all");
 
   const waits = useMemo<DependencyWait[]>(() => {
@@ -252,17 +260,13 @@ export function BlackboardFeed({
   );
   const blockers = useMemo(() => records.filter((e) => e.kind === "blocker"), [records]);
   const presentKinds = RECORD_KINDS.filter((k) => records.some((e) => e.kind === k));
-  const hasPrimary = presentKinds.some((k) => k !== "digest");
-  // Digests are a roll-up for the level above; they stay folded behind their own filter.
-  const shown =
-    filter === "all"
-      ? records.filter((e) => e.kind !== "digest" || !hasPrimary)
-      : records.filter((e) => e.kind === filter);
+  const active = filter !== "all" && presentKinds.includes(filter) ? filter : "all";
+  const shown = active === "all" ? records : records.filter((e) => e.kind === active);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-panel">
-      <div className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-col-reverse gap-5 px-6 py-5 lg:flex-row lg:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
+    <div className={cn("min-h-0 flex-1 overflow-y-auto bg-panel", floatingComposer && "pb-24")}>
+      <div className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-col-reverse gap-5 px-6 pt-4 pb-6 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
           <StatusLine runs={scope.liveRuns} />
 
           {conflicts.length > 0 && (
@@ -324,31 +328,34 @@ export function BlackboardFeed({
 
           {records.length > 0 && (
             <Section title={msg("协同记录")}>
-              {presentKinds.length > 1 && (
-                <div className="flex min-w-0 flex-wrap items-center gap-1">
-                  {(["all", ...presentKinds] as const).map((opt) => (
+              <div className="flex min-w-0 flex-wrap items-center gap-1">
+                {presentKinds.length > 1 &&
+                  (["all", ...presentKinds] as const).map((opt) => (
                     <button
                       key={opt}
                       type="button"
-                      aria-pressed={filter === opt}
+                      aria-pressed={active === opt}
                       onClick={() => setFilter(opt)}
                       className={cn(
-                        "inline-flex h-6 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-md px-2 text-[11.5px] transition-colors",
-                        filter === opt
+                        "inline-flex h-(--row) shrink-0 cursor-pointer items-center whitespace-nowrap rounded-md px-2.5 text-[12px] transition-colors",
+                        active === opt
                           ? "bg-tint-purple font-medium text-purple"
-                          : "bg-panel-2 text-text-2 hover:bg-hover hover:text-text-1",
+                          : "text-text-2 hover:bg-hover hover:text-text-1",
                       )}
                     >
                       {opt === "all" ? msg("全部") : boardKindLabel(opt)}
                     </button>
                   ))}
-                </div>
-              )}
-              <div className="flex min-w-0 flex-col gap-2">
-                {shown.map((entry) => (
-                  <BoardEntryCard key={entry.id} entry={entry} />
-                ))}
+                <button
+                  type="button"
+                  onClick={() => setReverse((v) => !v)}
+                  className="ml-auto inline-flex h-(--row) shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2 text-[12px] text-text-2 hover:bg-hover"
+                >
+                  {reverse ? <IconArrowUp size={14} /> : <IconArrowDown size={14} />}
+                  {reverse ? msg("最新在前") : msg("从早到晚")}
+                </button>
               </div>
+              <BoardTimeline entries={shown} reverse={reverse} filtered={active !== "all"} />
             </Section>
           )}
         </div>

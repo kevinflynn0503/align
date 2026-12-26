@@ -28,7 +28,9 @@ const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
 mkdirSync(target, { recursive: true });
 for (const file of files) {
   mkdirSync(join(target, dirname(file)), { recursive: true });
-  cpSync(file, join(target, file));
+  // verbatimSymlinks: a relative link (vendor/CLAUDE.md -> AGENTS.md) stays relative instead of
+  // becoming an absolute path into this checkout.
+  cpSync(file, join(target, file), { verbatimSymlinks: true });
 }
 const git = (...args) => execFileSync("git", args, { cwd: target, stdio: "inherit" });
 git("init", "-q", "-b", "main");

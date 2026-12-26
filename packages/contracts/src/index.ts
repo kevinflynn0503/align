@@ -29,6 +29,7 @@ export type { RepoKind } from "./repo-kind.js";
 export { EXISTING_REPO_FILES, classifyRepoFiles } from "./repo-kind.js";
 export type * from "./events.js";
 export type * from "./board.js";
+export { boardTaskChanges, type BoardTaskChange } from "./board-changes.js";
 export type * from "./channel-pins.js";
 export type * from "./plugins.js";
 export type * from "./host.js";

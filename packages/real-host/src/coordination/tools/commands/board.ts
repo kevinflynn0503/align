@@ -121,7 +121,7 @@ const boardPost = defineCommand({
     const input: BoardPostInput = {
       scopeType,
       scopeId,
-      kind: rawKind as BoardEntryKind,
+      kind: rawKind as BoardPostInput["kind"],
       summary,
       authorAgentId: ctx.agentId,
       authorRunId: ctx.runId,

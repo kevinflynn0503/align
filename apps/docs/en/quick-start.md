@@ -12,12 +12,12 @@ From install to your first merge in about ten minutes.
 
 ### macOS (DMG)
 
-1. Get `Align-<version>-arm64.dmg`.
-2. Open the DMG and drag Align to Applications.
-3. On first launch: **right-click Align in Applications, choose Open**, and confirm once more.
+1. Download `Align-mac-arm64.dmg` from [Releases](https://github.com/kevinflynn0503/align/releases/latest). Only Apple Silicon (arm64) is built; there is no Intel build.
+2. Open the DMG, drag Align to Applications, and launch it from Applications.
 
-::: info Why right-click
-The current build is ad-hoc signed and not notarized by Apple. You only need to do this once.
+::: info Signing and updates
+Official releases are signed with a Developer ID and notarized by Apple, so Align opens normally without right-clicking.
+In-app updates need Align to be in the Applications folder. Running it from the mounted DMG cannot update.
 :::
 
 ### Windows
@@ -43,6 +43,10 @@ pnpm dev
 # Package the macOS DMG; output is in apps/desktop/release/
 pnpm --filter @align/desktop package:mac
 ```
+
+::: warning A local build is not an official release
+An app built on your machine with `package:dir` is only ad-hoc signed and not notarized. On first launch macOS may say it cannot verify the developer; right-click Align in Applications, choose Open, and confirm once more.
+:::
 
 To look at the UI only, run `pnpm --filter @align/ui dev`. It uses a mock Host and runs no CLI.
 

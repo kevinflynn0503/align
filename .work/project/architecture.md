@@ -148,7 +148,7 @@ Agent 决定用哪个 CLI 和模型（Agent 自己的配置）；“Agent × 作
 | 层次 | 技术选型与锁定版本 | 选用理由 |
 | --- | --- | --- |
 | **语言与工程基座** | Node `>=24.18.0 <25`、TypeScript `7.0.2`、pnpm `11.17.0`（`catalogMode: strict`）、Turborepo `2.10.6`、Oxlint `1.75.0`、Prettier `3.9.6` | 全仓共享严格契约与工具链门禁；前后端零序列化心智割裂 |
-| **桌面壳与打包** | Electron `43.2.0`、electron-vite `5.0.0`、electron-builder `26.15.3` | 本机进程管理、自定义受控协议 `align-app://` 与原生桌面分发 |
+| **桌面壳与打包** | Electron `43.10.1`、electron-vite `5.0.0`、electron-builder `26.15.3` | 本机进程管理、自定义受控协议 `align-app://` 与原生桌面分发 |
 | **前端界面与视觉** | React `19.2.8`、Mantine `9.6.0`（无障碍行为原语）、Tailwind CSS `4.3.3`、Tabler Icons `3.46.0`、Motion `13.2.0`、Lexend + Geist Mono | 单一设计令牌（`styles.css`）、深浅主题同步、6 条机器校验的 UI 硬规则 |
 | **状态、图谱与富文本** | TanStack Query `5.101.4`、`@xyflow/react` `12.10.0`（LOD 节点图谱）、Milkdown `7.22.1`（Markdown 编辑器）、Excalidraw `0.18.1`（原型白板）、Mermaid `11.17.2` | 查询驱动读回而非前端猜状态；节点图谱与上下文编辑开箱即用 |
 | **本地持久化** | Node 24 内置 `node:sqlite`（`DatabaseSync`）、`yaml` `2.9.0`、JSON/Markdown | **零 C++ 原生编译依赖、零外部数据库/Redis 守护进程**，部署极简 |
@@ -159,7 +159,7 @@ Agent 决定用哪个 CLI 和模型（Agent 自己的配置）；“Agent × 作
 
 | 来源项目 | 许可与归属 | 采纳内容（已落地 / 规划） | 明确不采纳 |
 | --- | --- | --- | --- |
-| **Multica**（`third_party/multica/49aeaac2`，`source.json` 为唯一固定点） | Multica License + NOTICE（随包附完整声明） | 原样运行其 daemon（`multica`），Host 扮演其服务端；消息类型、工具调用配对等呈现规则沿用 Multica | 不改其代码；不引入其云服务端、Postgres、多租户账号、商业 `ee/` 包或其界面代码 |
+| **Multica**（`third_party/multica/62f74502`, v0.17.4，`source.json` 为唯一固定点） | Multica License + NOTICE（随包附完整声明） | 原样运行其 daemon（`multica`），Host 扮演其服务端；消息类型、工具调用配对等呈现规则沿用 Multica | 不改其代码；不引入其云服务端、Postgres、多租户账号、商业 `ee/` 包或其界面代码 |
 | **DeepSeek Harness**（`third_party/dsh/da0d9842`） | MIT | 已派生：`@align/plugin-kernel` 微内核生命周期、200ms HMR 与受控 `window.alignApp` 沙盒桥 | 不接管 Align 主舞台路由与 `.work/` 数据权威 |
 | **Claude Code Agent Teams / Beads** | 仅架构理念借鉴（零源码复制） | 借鉴共享任务列表 `dependsOn` 自动解锁、无工牌内部子智能体、Git 账本单一真源理念 | 不引入外部 Go CLI 账本（避免与 `.work/nodes.yaml` 双写）或复杂官僚角色层 |
 | **`mcp_agent_mail`** | **含受限方附加条款，严禁复制任何源码** | 仅在洁净室自研中借鉴 3 个通信原语命名：`board_post`、`board_read`（游标增量）、`board_claim`（路径占用） | 零代码复用、不引入其 Python/Rust 后台进程 |

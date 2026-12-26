@@ -1,3 +1,4 @@
+import type { Review } from "@align/contracts";
 import { TextInput } from "@mantine/core";
 import { IconCheck, IconPlayerPlay } from "@tabler/icons-react";
 import { useState } from "react";
@@ -6,6 +7,7 @@ import { Button } from "../../components/primitives.js";
 import type { Task } from "../../data/model.js";
 import { useBusy } from "../../lib/busy.js";
 import { msg } from "../../lib/i18n.js";
+import { rejectDeliveryText } from "../../lib/reject-delivery.js";
 import { useStore } from "../../store.js";
 
 /** Rejecting asks for a reason: it is the only thing the Agent gets to work from. */
@@ -89,11 +91,14 @@ export function ReviewActions({
 export function ReviewBar({
   t,
   decided,
+  delivery,
   checking = false,
   suggestedReason = "",
 }: {
   t: Task;
   decided: boolean;
+  /** Where the rejection reason went, when this change was sent back. */
+  delivery?: Review["rejectDelivery"];
   checking?: boolean;
   suggestedReason?: string;
 }) {
@@ -101,7 +106,11 @@ export function ReviewBar({
   if (decided) {
     return (
       <div className="flex items-center gap-2 border-t border-line-1 px-4 py-3 text-[12px] text-text-3">
-        <span className="min-w-0 shrink truncate">{msg("这次改动已经处理过了。")}</span>
+        <span role="status" className="min-w-0 shrink truncate">
+          {delivery
+            ? `${msg("已打回")} · ${rejectDeliveryText(delivery)}`
+            : msg("这次改动已经处理过了。")}
+        </span>
         <span className="min-w-2 flex-1" />
         <Button variant="secondary" size="sm" onClick={() => s.dispatch(t.id)}>
           <IconPlayerPlay size={13} /> {msg("重新执行")}

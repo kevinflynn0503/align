@@ -4,6 +4,7 @@ import type {
   OnboardingBootstrapIntent,
   ProposalItem,
   ProposalTask,
+  RejectDelivery,
   Run,
   Task,
   TimelineEvent,
@@ -86,12 +87,18 @@ export class FakeAgentRuntime {
   }
 
   /** What a person decided about the Run's change, on the Run's own timeline. */
-  decided(runId: string, decision: "merged" | "rejected", reason?: string): void {
+  decided(
+    runId: string,
+    decision: "merged" | "rejected",
+    reason?: string,
+    delivery?: RejectDelivery,
+  ): void {
     this.#push(runId, {
       kind: "review",
       at: now(),
       decision,
       ...(reason ? { reason } : {}),
+      ...(delivery ? { delivery } : {}),
     });
   }
 

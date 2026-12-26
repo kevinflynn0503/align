@@ -705,7 +705,13 @@ export class MockHost implements Host {
           boardClaims: this.state.boardClaims,
         }),
       );
-    const project = projects.openProject(this.state, this.#projects, this.#text, repoRoot);
+    const project = projects.openProject(
+      this.state,
+      this.#projects,
+      this.#text,
+      repoRoot,
+      options?.language,
+    );
     const templateId = existing ?? requested ?? "work-default";
     if (saved) Object.assign(this.state, saved);
     else if (templateId) {

@@ -22,12 +22,17 @@ export type Lang = "zh" | "en";
 
 const KEY = "align.lang";
 
+/** The person's choice, else the system's first language; nothing is written until they choose. */
 function stored(): Lang {
   try {
-    return globalThis.localStorage?.getItem(KEY) === "en" ? "en" : "zh";
+    const chosen = globalThis.localStorage?.getItem(KEY);
+    if (chosen === "en" || chosen === "zh") return chosen;
   } catch {
-    return "zh";
+    // no storage: fall through to the system language
   }
+  const nav = globalThis.navigator;
+  const system = nav?.languages?.[0] ?? nav?.language ?? "";
+  return /^zh\b/i.test(system) ? "zh" : "en";
 }
 
 let lang: Lang = stored();

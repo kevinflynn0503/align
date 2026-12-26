@@ -12,7 +12,7 @@ import { DatabaseSync } from "node:sqlite";
  * runtime) stay on disk untouched.
  */
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 /** One statement per schema version; index `n` migrates version `n` to `n + 1`. */
 const MIGRATIONS: readonly string[] = [
@@ -95,6 +95,8 @@ const MIGRATIONS: readonly string[] = [
   CREATE INDEX IF NOT EXISTS board_claim_run ON board_claim(run_id);
   `,
   `ALTER TABLE runtime_session ADD COLUMN work_dir TEXT;`,
+  `ALTER TABLE board_entry ADD COLUMN transition_json TEXT;
+   CREATE INDEX board_entry_task ON board_entry(task_id,seq);`,
 ];
 
 /**

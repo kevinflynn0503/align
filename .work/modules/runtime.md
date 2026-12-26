@@ -7,8 +7,8 @@
 
 | 层 | 负责 | 位置 |
 | --- | --- | --- |
-| Multica daemon（原样编译，不改代码） | 找 CLI 与版本、模型列表、CLI 自带的技能和 MCP、环境与 codex home、注入技能/MCP/指令、工作树、看门狗、消息合并、会话续接、补发消息、进程清理 | `third_party/multica/<提交>/server`，构建为 `multica`，由 Host 随自身启停 |
-| Host 的 daemon 服务端 | 扮演 Multica 服务端：登记 daemon 与 CLI、发任务、收消息/会话/结果、取消、补发、模型列表与本机技能清单请求 | [daemon/hub.ts](../../packages/real-host/src/daemon/hub.ts) |
+| Multica daemon（原样编译，不改代码） | 找 CLI 与版本、模型列表、CLI 自带的技能和 MCP、环境与 codex home、注入技能/MCP/指令、工作树、看门狗、消息合并、会话续接、补发消息、进程清理 | `third_party/multica/<提交>/server`（v0.17.4 `62f74502`），加 `patches/` 构建为 `align-runtime`，由 Host 随自身启停 |
+| Host 的 daemon 服务端 | 扮演 Multica 服务端：登记 daemon 与 CLI、发任务、收消息/会话/结果、取消、补发、批量心跳里的模型列表与本机技能清单请求（空的模型列表限次重试），接口清单见 `.work/project/kernel-audit.md` §7 | [daemon/hub.ts](../../packages/real-host/src/daemon/hub.ts) |
 | Host 的运行时 | 一个 Align 回合 = 一个 daemon 对话任务；把消息一次性转换为时间线事件 | [daemon/runtime.ts](../../packages/real-host/src/daemon/runtime.ts)、[daemon/messages.ts](../../packages/real-host/src/daemon/messages.ts) |
 | Align 业务层 | 派发、提案、看板、提问工具（`align` MCP）、审查与合入、项目记录、会话作用域 | `packages/real-host/src/coordination`、`src/workspace` |
 
@@ -46,7 +46,7 @@
 
 CLI 是否找到、版本和模型列表都来自 daemon 的登记与模型列表回报，按需询问、只存在内存里。用户能设的两样
 存在 `<stateDir>/runtimes.json` 的 `providers`：CLI 路径（作为 `ALIGN_<KEY>_BIN`，启动 daemon 时转成
-`MULTICA_<KEY>_PATH`，修改后重启 daemon）和环境变量（随该 CLI 的每个任务下发）。CLI 自带的技能与 MCP
+`ALIGN_RUNTIME_<KEY>_PATH`，修改后重启 daemon）和环境变量（随该 CLI 的每个任务下发）。CLI 自带的技能与 MCP
 清单来自 daemon 的本机技能请求。
 
 ## 5. 测试

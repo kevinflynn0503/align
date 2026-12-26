@@ -78,6 +78,7 @@ export async function initWorkflow(
           definition: "definition.yaml",
           nodes: "nodes.yaml",
           context: "context.yaml",
+          ...(options.language ? { language: options.language } : {}),
         }),
       ],
     ];

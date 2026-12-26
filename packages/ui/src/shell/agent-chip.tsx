@@ -232,14 +232,7 @@ export function AgentChip({
           options={models}
           onChange={setModelDraft}
           onEnter={useForTurn}
-          placeholder={
-            models[0] ??
-            (agent?.provider === "codex"
-              ? "gpt-5.4"
-              : agent?.provider === "claude"
-                ? "claude-sonnet-4-6"
-                : "kimi-k2")
-          }
+          placeholder={models[0] ?? msg("输入模型 ID")}
         />
         <div className="mt-1.5 flex items-center gap-2">
           <Button variant="secondary" size="xs" disabled={!draft.trim()} onClick={useForTurn}>

@@ -16,6 +16,8 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:5180",
     trace: "on-first-retry",
     viewport: { width: 1440, height: 900 },
+    // The paths read the Chinese copy; the UI follows the browser language when nothing is stored.
+    locale: "zh-CN",
   },
   projects: [
     {

@@ -301,7 +301,7 @@ export const copy: Record<Lang, Copy> = {
       titleLine1: "以工作树组织项目，",
       titleLine2: "让上下文始终可见。",
       sub: "在同一棵工作树上组织多个 AI Agent 并行执行任务，关键决策由你确认。",
-      primaryCta: "下载 macOS 版",
+      primaryCta: "下载 macOS 版（Apple 芯片）",
       sourceCta: "查看源码",
     },
     workTree: {
@@ -645,13 +645,13 @@ export const copy: Record<Lang, Copy> = {
         },
         {
           q: "macOS 提示无法验证开发者，如何处理？",
-          a: "开源构建未经 Apple 公证。首次启动时，右键点击 Align 并选择「打开」。",
+          a: "官方发布的安装包已用 Developer ID 签名并通过 Apple 公证，可以直接打开；请把 Align 放进「应用程序」，应用内更新才能生效。只有自己在本机构建的应用才可能需要右键点击 Align 并选择「打开」。",
         },
       ],
     },
     closing: {
       title: "开始使用 Align",
-      primaryCta: "下载 macOS 版",
+      primaryCta: "下载 macOS 版（Apple 芯片）",
       secondaryCta: "查看源码",
     },
     footer: {
@@ -710,7 +710,7 @@ export const copy: Record<Lang, Copy> = {
       titleLine1: "Organize projects as work trees.",
       titleLine2: "Keep context in view.",
       sub: "Organize several AI agents on one work tree and run their tasks in parallel. You confirm the key decisions.",
-      primaryCta: "Download for macOS",
+      primaryCta: "Download for macOS (Apple Silicon)",
       sourceCta: "View source",
     },
     workTree: {
@@ -1099,13 +1099,13 @@ export const copy: Record<Lang, Copy> = {
         },
         {
           q: "macOS can't verify the developer?",
-          a: "Open-source builds aren't notarized. Right-click Align and choose Open the first time.",
+          a: "Official releases are signed with a Developer ID and notarized by Apple, so they open normally. Keep Align in Applications so in-app updates work. Only an app you build yourself may need a right-click and Open the first time.",
         },
       ],
     },
     closing: {
       title: "Get started with Align",
-      primaryCta: "Download for macOS",
+      primaryCta: "Download for macOS (Apple Silicon)",
       secondaryCta: "View source",
     },
     footer: {

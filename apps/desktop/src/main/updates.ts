@@ -1,34 +1,26 @@
 import { app, BrowserWindow, ipcMain } from "electron";
 import electronUpdater from "electron-updater";
 
+import type { PendingHost } from "./host-upgrade.js";
 import { desktopSettings, saveDesktopSettings } from "./settings.js";
+import { UpdateController, type UpdateState } from "./update-controller.js";
 
 /*
  * Updates come from the project's GitHub Releases (electron-builder `publish`, `latest-mac.yml`).
- * The app checks shortly after start and every six hours, downloads in the background, and only
- * says so: a dot on 设置 and a 重启以更新 button under 关于与更新. Nothing pops up.
- * Development builds, unsigned builds and background test runs never check.
+ * With 自动更新 on, the app checks shortly after start and every six hours, downloads in the
+ * background and installs on quit; with it off, only 检查更新 checks and the person downloads
+ * and installs. Either way it only says so: a dot on 设置 and the buttons under 关于与更新.
+ * Development builds and background test runs never check; signing is not checked here.
  */
 
-export type UpdateState =
-  | { kind: "idle" }
-  | { kind: "checking" }
-  | { kind: "latest"; checkedAt: string }
-  | { kind: "downloading"; version: string; percent: number }
-  | { kind: "ready"; version: string; notes: string }
-  | { kind: "error"; message: string }
-  | { kind: "unavailable"; reason: string };
+export type { UpdateState };
 
 const FIRST_CHECK_MS = 10_000;
 const EVERY_MS = 6 * 60 * 60_000;
 
-let state: UpdateState = { kind: "idle" };
-const { autoUpdater } = electronUpdater;
-
-function publish(next: UpdateState): void {
-  state = next;
+function broadcast(channel: string, value: unknown): void {
   for (const win of BrowserWindow.getAllWindows())
-    if (!win.isDestroyed()) win.webContents.send("desktop:update:state", state);
+    if (!win.isDestroyed()) win.webContents.send(channel, value);
 }
 
 function unavailable(): string | null {
@@ -37,65 +29,63 @@ function unavailable(): string | null {
   return null;
 }
 
-const notesText = (notes: unknown): string =>
-  typeof notes === "string"
-    ? notes.replace(/<[^>]+>/g, "").trim()
-    : Array.isArray(notes)
-      ? notes.map((n: { note?: string }) => n.note ?? "").join("\n")
-      : "";
+let pendingHost: PendingHost | null = null;
 
-async function check(): Promise<void> {
-  const reason = unavailable();
-  if (reason) return publish({ kind: "unavailable", reason });
-  if (state.kind === "checking" || state.kind === "downloading" || state.kind === "ready") return;
-  try {
-    await autoUpdater.checkForUpdates();
-  } catch (error) {
-    publish({ kind: "error", message: error instanceof Error ? error.message : String(error) });
-  }
+export function publishPendingHost(pending: PendingHost | null): void {
+  pendingHost = pending;
+  broadcast("desktop:update:host", pending);
 }
 
-export function setupUpdates(): void {
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on("checking-for-update", () => publish({ kind: "checking" }));
-  autoUpdater.on("update-not-available", () =>
-    publish({ kind: "latest", checkedAt: new Date().toISOString() }),
-  );
-  autoUpdater.on("update-available", (info) =>
-    publish({ kind: "downloading", version: info.version, percent: 0 }),
-  );
-  autoUpdater.on("download-progress", (progress) => {
-    if (state.kind === "downloading") publish({ ...state, percent: Math.round(progress.percent) });
+export interface Updates {
+  /** Restart into the downloaded version now, without asking again; false when there is none. */
+  installNow(): boolean;
+  /** Updates cannot work from where the app runs; say so instead of trying. */
+  block(): void;
+}
+
+/**
+ * `beforeInstall` runs when 重启以更新 is clicked and may decline (the person chose later);
+ * it is where unsaved pages and live Runs get their say.
+ */
+export function setupUpdates(
+  beforeInstall: (sender: Electron.WebContents) => Promise<boolean>,
+  onState: (state: UpdateState) => void = () => undefined,
+) {
+  const { autoUpdater } = electronUpdater;
+  const updates = new UpdateController(autoUpdater, {
+    auto: () => desktopSettings().autoUpdate,
+    publish: (state) => {
+      onState(state);
+      broadcast("desktop:update:state", state);
+    },
+    unavailable,
   });
-  autoUpdater.on("update-downloaded", (info) =>
-    publish({ kind: "ready", version: info.version, notes: notesText(info.releaseNotes) }),
-  );
-  autoUpdater.on("error", (error) => publish({ kind: "error", message: error.message }));
 
   ipcMain.handle("desktop:update:state", () => ({
     version: app.getVersion(),
-    state,
+    state: updates.state,
     auto: desktopSettings().autoUpdate,
+    host: pendingHost,
   }));
-  ipcMain.handle("desktop:update:check", async () => {
-    await check();
-    return state;
-  });
-  ipcMain.handle("desktop:update:install", () => {
-    if (state.kind === "ready") autoUpdater.quitAndInstall();
+  ipcMain.handle("desktop:update:check", () => updates.check());
+  ipcMain.handle("desktop:update:download", () => updates.download());
+  ipcMain.handle("desktop:update:install", async (event) => {
+    if (updates.state.kind !== "ready") return;
+    if (await beforeInstall(event.sender)) updates.install();
   });
   ipcMain.handle("desktop:update:auto", async (_event, on: unknown) => {
-    await saveDesktopSettings({ autoUpdate: on === true });
-    if (on === true) void check();
-    return desktopSettings().autoUpdate;
+    const settings = await saveDesktopSettings({ autoUpdate: on === true });
+    updates.applyAuto(settings.autoUpdate);
+    if (settings.autoUpdate) void updates.check();
+    return settings.autoUpdate;
   });
 
-  const reason = unavailable();
-  if (reason) {
-    state = { kind: "unavailable", reason };
-    return;
+  if (!unavailable()) {
+    setTimeout(() => desktopSettings().autoUpdate && void updates.check(), FIRST_CHECK_MS).unref();
+    setInterval(() => desktopSettings().autoUpdate && void updates.check(), EVERY_MS).unref();
   }
-  setTimeout(() => desktopSettings().autoUpdate && void check(), FIRST_CHECK_MS).unref();
-  setInterval(() => desktopSettings().autoUpdate && void check(), EVERY_MS).unref();
+  return {
+    installNow: () => updates.install(),
+    block: () => updates.block(),
+  } satisfies Updates;
 }

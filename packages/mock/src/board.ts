@@ -3,6 +3,8 @@ import type {
   BoardClaimInput,
   BoardEntry,
   BoardPostInput,
+  BoardTaskChange,
+  BoardTransition,
   BoardReadQuery,
   BoardReadResult,
 } from "@align/contracts";
@@ -23,6 +25,11 @@ export function readBoardEntries(state: MockState, query?: BoardReadQuery): Boar
   let entries = state.boardEntries;
   if (query?.scopeType) entries = entries.filter((entry) => entry.scopeType === query.scopeType);
   if (query?.scopeId) entries = entries.filter((entry) => entry.scopeId === query.scopeId);
+  if (query?.excludeProgress) entries = entries.filter((e) => e.kind !== "progress");
+  if (query?.taskId)
+    entries = entries.filter(
+      (e) => (e.taskId ?? (e.scopeType === "task" ? e.scopeId : null)) === query.taskId,
+    );
   if (typeof query?.sinceSeq === "number")
     entries = entries.filter((entry) => entry.seq > query.sinceSeq!);
 
@@ -44,7 +51,13 @@ export function readBoardEntries(state: MockState, query?: BoardReadQuery): Boar
   };
 }
 
-export function postBoardEntry(state: MockState, bus: Bus, input: BoardPostInput): BoardEntry {
+export function postBoardEntry(
+  state: MockState,
+  bus: Bus,
+  input: BoardPostInput | BoardTaskChange["post"],
+  snapshot?: BoardTransition,
+): BoardEntry {
+  if (!snapshot && input.kind === "completed") throw new Error("Invalid board kind");
   const scopeId = input.scopeId.trim();
   const summary = input.summary.trim();
   if (!scopeId) throw new Error("Board scopeId is required");
@@ -58,6 +71,7 @@ export function postBoardEntry(state: MockState, bus: Bus, input: BoardPostInput
     scopeType: input.scopeType,
     scopeId,
     kind: input.kind,
+    ...(snapshot ? { transition: structuredClone(snapshot) } : {}),
     summary,
     ...(input.authorAgentId !== undefined ? { authorAgentId: input.authorAgentId } : {}),
     ...(input.authorRunId !== undefined ? { authorRunId: input.authorRunId } : {}),

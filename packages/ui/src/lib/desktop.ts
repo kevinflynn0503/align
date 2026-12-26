@@ -29,11 +29,13 @@ export interface DesktopBridge {
   setWindowMode?(mode: "onboarding" | "workbench"): Promise<void>;
   /** Shows a file a Run keeps in the system file manager; false when it is not one. */
   revealRunFile?(path: string): Promise<boolean>;
-  updateState?(): Promise<{ version: string; state: UpdateState; auto: boolean }>;
+  updateState?(): Promise<UpdateInfo>;
   checkForUpdate?(): Promise<UpdateState>;
+  downloadUpdate?(): Promise<UpdateState>;
   installUpdate?(): Promise<void>;
   setAutoUpdate?(on: boolean): Promise<boolean>;
   onUpdate?(listener: (state: UpdateState) => void): () => void;
+  onUpdateHost?(listener: (host: PendingHost | null) => void): () => void;
 }
 
 /** Where an in-app update stands (apps/desktop/src/main/updates.ts). */
@@ -41,16 +43,29 @@ export type UpdateState =
   | { kind: "idle" }
   | { kind: "checking" }
   | { kind: "latest"; checkedAt: string }
+  | { kind: "available"; version: string }
   | { kind: "downloading"; version: string; percent: number }
-  | { kind: "ready"; version: string; notes: string }
+  | { kind: "ready"; version: string; notes: string; installsOnQuit?: boolean }
   | { kind: "error"; message: string }
+  | { kind: "blocked"; reason: "applications" }
   | { kind: "unavailable"; reason: string };
+
+/** The background service still runs an older version until its running tasks finish. */
+export interface PendingHost {
+  version: string;
+  liveRuns: number;
+}
+
+interface UpdateInfo {
+  version: string;
+  state: UpdateState;
+  auto: boolean;
+  host?: PendingHost | null;
+}
 
 /** The app's version and update state, live; null outside the desktop app. */
 export function useAppUpdate() {
-  const [info, setInfo] = useState<{ version: string; state: UpdateState; auto: boolean } | null>(
-    null,
-  );
+  const [info, setInfo] = useState<UpdateInfo | null>(null);
   useEffect(() => {
     const bridge = desktopBridge();
     if (!bridge?.updateState) return;
@@ -62,9 +77,13 @@ export function useAppUpdate() {
     const off = bridge.onUpdate?.((state) =>
       setInfo((current) => current && { ...current, state }),
     );
+    const offHost = bridge.onUpdateHost?.((host) =>
+      setInfo((current) => current && { ...current, host }),
+    );
     return () => {
       live = false;
       off?.();
+      offHost?.();
     };
   }, []);
   const bridge = desktopBridge();
@@ -72,6 +91,7 @@ export function useAppUpdate() {
     ? {
         ...info,
         check: () => void bridge.checkForUpdate?.(),
+        download: () => void bridge.downloadUpdate?.(),
         install: () => void bridge.installUpdate?.(),
         setAuto: (on: boolean) =>
           void (async () => {

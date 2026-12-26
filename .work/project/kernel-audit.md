@@ -5,8 +5,9 @@
 
 对照版本：
 
-- 审查时 Align 固定的 Multica 版本是 `96607680`，比 Multica 最新提交落后 76 个提交。迁移后唯一固定点是
-  `49aeaac2`（`third_party/multica/source.json`），旧切片已删除（2026-12-08，第 4 批）。
+- 审查时 Align 固定的 Multica 版本是 `96607680`，比 Multica 最新提交落后 76 个提交。迁移后固定点是
+  `49aeaac2`（2026-12-08，第 4 批）；现在唯一固定点是发布版 v0.17.4 `62f74502`
+  （`third_party/multica/source.json`，2026-12-25 升级，旧切片已删除）。
 - 部分文件头写的「Derived from Multica 00e24a8」，与现固定版本的对应关系记在 `third_party/multica/DERIVED.md`。
 
 ## 一、结论
@@ -253,7 +254,13 @@
 
 - `GET /api/daemon/workspaces`：返回一个固定工作区。
 - `POST /api/daemon/register`：记录 daemon_id，为每种 CLI 分配稳定的 runtime id；daemon 上报的 CLI 列表和版本就是 Align 的「已安装 CLI」。
-- `POST /api/daemon/heartbeat`：通过 `pending_model_list` 让 daemon 回报各 CLI 的模型列表。
+- `POST /api/daemon/heartbeat`：通过 `pending_model_list` 让 daemon 回报各 CLI 的模型列表，通过
+  `pending_local_skills` 要本机技能与 MCP 清单。v0.16.1 起 daemon 每轮只发一次批量心跳
+  （`runtime_ids`），Host 按请求顺序为每个不同的 runtime 回一条 ack（`{status, runtimes: [...]}`）；不认识的
+  runtime 回 `runtime_gone`，daemon 会重新登记。单个 runtime 的旧格式照样回答，不认识的回 404
+  `runtime not found`。不回 `next_heartbeat_ms`：daemon 会把它抬到至少 15 秒，而 Host 的请求要随 2 秒的心跳下发。
+- 模型列表结果：空列表或失败不当作该 CLI 的目录，隔 1、2、4 秒再要，最多 3 次；CLI 声明不支持选模型
+  （`supported: false`）或重试用完就按已有结果定下。
 - 任务相关：
   - `POST /api/daemon/tasks/claim`
   - `.../start`：返回 `supplement_capability`，开启运行中补发消息
@@ -264,17 +271,35 @@
   - `.../complete`
   - `.../fail`
   - `.../cancel-ack`
+  - `.../process-cleanup-confirmed`：回 `{"confirmed": false}`。Multica 服务端在清理未确认的运行之后会挡住
+    同一 Agent 的后续运行，确认后解除；Align 没有这道闸，所以没有可解除的，回 200 也让 daemon 停止重试。
   - `.../supplements/claim` 和 `.../ack`
   - `POST /api/daemon/runtimes/{id}/recover-orphans`：把上次进程留下的运行标为中断。
 
-**其他 `/api/daemon/**`：** 返回 200 `{}`。启动 daemon 时关闭自动更新和 GC（`--no-auto-update --no-auto-reload`，`ALIGN_RUNTIME_GC_ENABLED=false`），并设 `ALIGN_RUNTIME_EMBEDDED=1`、`ALIGN_RUNTIME_HOME`；工作区根目录是 `<stateDir>/agent-workspaces`。register 回复 `settings.co_authored_by_enabled=false`。
+**其他 `/api/daemon/**`：** 返回 200 `{}`，对下面这些 v0.17.4 新增的调用就是正确答案：
+`runtimes/{id}/cli-tools`、`runtimes/{id}/rate-limits`、`tasks/{id}/rate-limits`（只上报，Align 不用）；
+`runtimes/{id}/github-star/claim`（没有请求）；`workspaces/{id}/gc-check`（GC 关闭，不会调用）；
+`workspaces/{id}/github/repo-token`（`managed: false`：Align 没有 GitHub App 令牌）、`github/local-prs`
+（没有 PR 要同步）、`github/sync-prs`。`start` 回复里不带 `process_cleanup_capability` 与
+`start_progress_published`，`messages` 与 `environments` 不带 `flush_interval_ms` / `changes_only`，daemon
+按旧服务端处理。工作区设置为空，所以 Git 身份是 `host` 模式：任务 PATH 里的 `gh` 垫片（`.align-runtime-shims/gh`，
+经 daemon 自己的 `/repo/gh-auth`）直接用这台电脑上用户自己的 `gh` 登录，不向 Host 要令牌。
+
+**v0.17.4 中 Align 想要的修复与 Host 的关系：** ACP 的提问（Kimi Code 的 `AskUserQuestion` 等，借
+`session/request_permission` 发出）不再自动选第一项，daemon 选 CLI 提供的「跳过」或回协议错误，Agent 读作没有回答
+（`786db5233`）；这条路不经过服务端，也没有新的任务消息类型，Host 无需回答，需要问人仍走 Align 的提问工具。
+ACP 因拒答或达到 token 上限停止的运行报 `fail`（`bed16459e`），Host 的 `fail` 处理不变。运行结束和 daemon 崩溃后
+停止运行起的进程（`1f0f48150`、清理确认）在 daemon 内完成，只多了上面的 `process-cleanup-confirmed`。Claude
+后台任务等待与 Codex `persistent` 强度不受 2 小时静默看门狗影响也都在 daemon 内。daemon 新增的 `notice`
+消息在上报前已变成 `text`。启动 daemon 时关闭自动更新和 GC（`--no-auto-update --no-auto-reload`，`ALIGN_RUNTIME_GC_ENABLED=false`），并设 `ALIGN_RUNTIME_EMBEDDED=1`、`ALIGN_RUNTIME_HOME`；工作区根目录是 `<stateDir>/agent-workspaces`。register 回复 `settings.co_authored_by_enabled=false`。
 
 **附件（Agent 用任务自己的 `auth_token` 调用）：**
 
 - `GET /api/attachments/{id}` → `cli.AttachmentResponse`（`download_url` 指向下一条）；`GET /api/attachments/{id}/content` → 文件字节。只给同一 `chat_session_id` 的任务。
 - `POST /api/upload-file`（multipart：`file`、`task_id`）→ 文件存进运行目录 `runs/<id>/files/`，时间线出 `file` 事件。
 
-**WebSocket 唤醒：** 第一阶段先用 1 秒轮询，以后再加。
+**WebSocket 唤醒：** 第一阶段先用 1 秒轮询，以后再加。Host 不提供 `/api/daemon/ws`，daemon 连不上就走 HTTP 心跳
+（`reason: ws_disconnected`），所以 WebSocket 心跳 ack 的变化与 Host 无关。
 
 ### 概念对应
 

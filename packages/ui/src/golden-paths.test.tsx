@@ -192,6 +192,7 @@ describe("golden paths on the mock Host", () => {
       const review = (await host.reviews()).find((r) => r.runId === runsBefore[0]!.id);
       expect(review?.decision).toBe("rejected");
       expect(review?.rejectReason).toBe(reason);
+      expect(review?.rejectDelivery).toBe("started");
     });
     await waitFor(async () =>
       expect((await host.runs()).filter((r) => r.taskId === id)).toHaveLength(2),
@@ -205,6 +206,7 @@ describe("golden paths on the mock Host", () => {
 
     fireEvent.click(panel.getByRole("button", { name: "会话" }));
     expect((await panel.findAllByText(new RegExp(reason))).length).toBeGreaterThan(0);
+    expect(await panel.findByText(new RegExp(`${reason}.*原因已交给执行者`))).toBeTruthy();
     await host.settle();
   });
 

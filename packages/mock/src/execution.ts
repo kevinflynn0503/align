@@ -5,6 +5,7 @@ import type {
   Agent,
   HostText,
   InboxItem,
+  RejectDelivery,
   Review,
   Run,
   TimelineEvent,
@@ -485,17 +486,7 @@ export async function reject(e: Exec, runId: string, reason: string): Promise<Re
   const review = e.state.reviews.get(runId);
   const run = e.state.runs.get(runId);
   if (!review || !run) throw new Error(t.errors.noReview);
-  const decided: Review = {
-    ...review,
-    decision: "rejected",
-    rejectReason: reason,
-    decidedAt: now(),
-  };
-  e.state.reviews.set(runId, decided);
-  e.bus.emit("reviews", [runId]);
-  // The reason lands on the rejected Run's timeline so it is part of the Task
-  // history whether or not the Agent can pick the work up again right now.
-  e.agents.decided(runId, "rejected", reason);
+  let delivery: RejectDelivery = "waiting";
   const task = e.state.tasks.get(run.taskId);
   if (task) {
     e.state.tasks.set(task.id, { ...withStatus(task, "todo"), updatedAt: now() });
@@ -503,6 +494,7 @@ export async function reject(e: Exec, runId: string, reason: string): Promise<Re
     try {
       const next = await dispatch(e, task.id, { kind: "agent", id: run.agentId });
       const rejectionNote = t.events.rejected(reason);
+      delivery = next.queued ? "queued" : "started";
       if (next.queued) {
         queueFor(e.state, run.agentId)
           .find((entry) => entry.runId === next.id)
@@ -514,5 +506,17 @@ export async function reject(e: Exec, runId: string, reason: string): Promise<Re
       // Agent unavailable: the Task waits in todo with the reason recorded.
     }
   }
+  const decided: Review = {
+    ...review,
+    decision: "rejected",
+    rejectReason: reason,
+    rejectDelivery: delivery,
+    decidedAt: now(),
+  };
+  e.state.reviews.set(runId, decided);
+  e.bus.emit("reviews", [runId]);
+  // The reason lands on the rejected Run's timeline so it is part of the Task
+  // history whether or not the Agent can pick the work up again right now.
+  e.agents.decided(runId, "rejected", reason, delivery);
   return decided;
 }
