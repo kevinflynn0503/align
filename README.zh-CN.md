@@ -28,6 +28,14 @@
 
 <br/><br/>
 
+```bash
+brew install --cask kevinflynn0503/tap/align
+```
+
+<sub>仅限 macOS 12+ Apple 芯片（`arm64`） · Apple 公证签名直开（约 `156 MiB`） · 也可<a href="https://github.com/kevinflynn0503/align/releases/download/v0.1.1/Align-mac-arm64.dmg">直接下载 `Align-mac-arm64.dmg`</a></sub>
+
+<br/><br/>
+
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon%20(arm64)-black?logo=apple)
 [![Release](https://img.shields.io/github/v/release/kevinflynn0503/align?include_prereleases&label=release)](https://github.com/kevinflynn0503/align/releases)
@@ -55,7 +63,7 @@
 ## 30 秒跑起来（macOS Apple 芯片 / `arm64`）
 
 1. **登录至少一款本机 AI CLI** — 例如 [Claude Code](https://code.claude.com/docs/en/overview)（`claude`）、[Codex](https://github.com/openai/codex)（`codex`）或 [OpenCode](https://opencode.ai/)（`opencode`）。
-2. **拖入应用直接打开** — 下载 **[`Align-mac-arm64.dmg`（`v0.1.1`）](https://github.com/kevinflynn0503/align/releases/download/v0.1.1/Align-mac-arm64.dmg)**，把 **Align** 拖进 `/Applications` 即可直开。
+2. **一行装入应用并直开** — 在终端执行 `brew install --cask kevinflynn0503/tap/align`，或手动下载 **[`Align-mac-arm64.dmg`（`v0.1.1`）](https://github.com/kevinflynn0503/align/releases/download/v0.1.1/Align-mac-arm64.dmg)** 把 **Align** 拖进 `/Applications`。
 3. **打开本地仓库派活审 Diff** — 选定前台或项目总负责 Agent，确认计划写入 `.work/nodes.yaml`，跑完后从频道 **黑板报 → 待我处理 → 审阅改动** 核对候选 Diff 与检查结果再合并。
 
 ### 苹果公证签名、免账号与安全边界
