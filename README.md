@@ -33,6 +33,14 @@ separate Git worktrees, and inspect candidate `+green / -red` diffs with check o
 
 <br/><br/>
 
+```bash
+brew install --cask kevinflynn0503/tap/align
+```
+
+<sub>macOS 12+ on Apple Silicon (`arm64`) · Apple-notarized `Align.app` (`~156 MiB` DMG) · or <a href="https://github.com/kevinflynn0503/align/releases/download/v0.1.1/Align-mac-arm64.dmg">download `Align-mac-arm64.dmg` directly</a></sub>
+
+<br/><br/>
+
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon%20(arm64)-black?logo=apple)
 [![Release](https://img.shields.io/github/v/release/kevinflynn0503/align?include_prereleases&label=release)](https://github.com/kevinflynn0503/align/releases)
@@ -64,9 +72,7 @@ before or after the latest edit.
    [Claude Code](https://code.claude.com/docs/en/overview) (`claude`),
    [Codex](https://github.com/openai/codex) (`codex`), or
    [OpenCode](https://opencode.ai/) (`opencode`).
-2. **Install the notarized app** — download
-   **[`Align-mac-arm64.dmg` (`v0.1.1`)](https://github.com/kevinflynn0503/align/releases/download/v0.1.1/Align-mac-arm64.dmg)**,
-   drag **Align** into `/Applications`, and open it directly.
+2. **Install the notarized app** — run `brew install --cask kevinflynn0503/tap/align` in your terminal, or download **[`Align-mac-arm64.dmg` (`v0.1.1`)](https://github.com/kevinflynn0503/align/releases/download/v0.1.1/Align-mac-arm64.dmg)** and drag **Align** into `/Applications`.
 3. **Dispatch and review** — pick your front-desk or project lead agent, open a local Git
    repository, confirm tasks into `.work/nodes.yaml`, and inspect candidate diffs plus check output
    under **Blackboard → Needs you → Review changes** before merging.
